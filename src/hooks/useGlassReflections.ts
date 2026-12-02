@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
 
 const GLASS_SELECTOR = ".glass-surface, .glass-surface-strong, .glass-surface-light";
 
@@ -15,7 +16,9 @@ interface Reflection {
 // One delegated listener covers glass surfaces mounted later by phone navigation.
 // Only the hovered surface and any fading predecessor need animation frames.
 export function useGlassReflections() {
+  const reducedMotion = useReducedMotionPreference();
   useEffect(() => {
+    if (reducedMotion) return;
     const media = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
     const reflections = new Map<HTMLElement, Reflection>();
     let active: HTMLElement | null = null;
@@ -130,5 +133,5 @@ export function useGlassReflections() {
       media.removeEventListener("change", reset);
       reset();
     };
-  }, []);
+  }, [reducedMotion]);
 }

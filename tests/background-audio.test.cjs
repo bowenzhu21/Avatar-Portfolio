@@ -32,14 +32,16 @@ function audioHarness({ blocked = false } = {}) {
   });
   const document = Object.assign(new EventTarget(), { hidden: false });
   const window = new EventTarget();
+  let audioProps;
   const audio = {
-    paused: true, attempts: 0, volume: 0,
+    paused: true, attempts: 0, volume: 0, currentTime: 0, duration: 120,
     async play() {
       this.attempts++;
       if (blocked) throw new DOMException("Gesture required", "NotAllowedError");
       this.paused = false;
+      audioProps.onPlay?.({ currentTarget: this });
     },
-    pause() { this.paused = true; },
+    pause() { this.paused = true; audioProps?.onPause?.({ currentTarget: this }); },
   };
   let effects = [], cleanups = [];
   const { BackgroundAudioPlayer } = loadSource("src/components/BackgroundAudioPlayer.tsx", {
@@ -50,7 +52,7 @@ function audioHarness({ blocked = false } = {}) {
       useEffect: (effect) => effects.push(effect),
     },
     "react/jsx-runtime": {
-      jsx: (_, props) => { props.ref.current = audio; return null; },
+      jsx: (_, props) => { audioProps = props; props.ref.current = audio; return null; },
     },
     "@/data/spotify": { getSpotifyTrackById: () => ({ audioSrc: "/test.mp3" }) },
     "@/store/usePortfolioStore": { usePortfolioStore: (selector) => selector(usePortfolioStore.getState()) },
@@ -66,6 +68,7 @@ function audioHarness({ blocked = false } = {}) {
     audio, document, window, render,
     get state() { return usePortfolioStore.getState(); },
     allowPlayback() { blocked = false; },
+    emit(event) { audioProps[event]?.({ currentTarget: audio }); },
     cleanup() { for (const cleanup of cleanups) cleanup?.(); },
   };
 }
@@ -132,4 +135,73 @@ test("voice interactions and phone calls pause music without losing the music pr
   assert.equal(h.audio.paused, false);
   assert.equal(h.state.isSpotifyPaused, false);
   h.cleanup();
+});
+
+
+test("the music UI receives actual media timing and playback state", async () => {
+  const h = audioHarness();
+  h.render();
+  await tick();
+  assert.equal(h.state.isSpotifyPlaying, true);
+  h.audio.currentTime = 37.5;
+  h.audio.duration = 111.2;
+  h.emit("onTimeUpdate");
+  assert.equal(h.state.spotifyCurrentTime, 37.5);
+  assert.equal(h.state.spotifyDuration, 111.2);
+  h.audio.pause();
+  assert.equal(h.state.isSpotifyPlaying, false);
+  h.audio.duration = Infinity;
+  h.emit("onDurationChange");
+  assert.equal(h.state.spotifyDuration, 0, "unavailable durations never reach the seek input");
+  h.cleanup();
+});
+
+test("seeking controls the existing audio element and clamps to its duration", async () => {
+  const h = audioHarness();
+  h.render();
+  await tick();
+  h.emit("onLoadedMetadata");
+  h.state.seekSpotify(42.5);
+  h.render();
+  assert.equal(h.audio.currentTime, 42.5);
+  assert.equal(h.state.spotifyCurrentTime, 42.5);
+  h.state.seekSpotify(900);
+  h.render();
+  assert.equal(h.audio.currentTime, 120);
+  h.state.seekSpotify(-10);
+  h.render();
+  assert.equal(h.audio.currentTime, 0);
+  h.state.seekSpotify(NaN);
+  assert.equal(h.state.spotifySeekRequest.time, 0);
+  h.cleanup();
+});
+
+test("changing tracks clears old timing and seek state without changing the default", async () => {
+  const h = audioHarness();
+  assert.equal(h.state.selectedSpotifyTrackId, "first-track");
+  h.state.updateSpotifyPlayback({ currentTime: 40, duration: 120, playing: true });
+  h.state.seekSpotify(60);
+  h.state.setSelectedSpotifyTrackId("second-track");
+  assert.equal(h.state.spotifyCurrentTime, 0);
+  assert.equal(h.state.spotifyDuration, 0);
+  assert.equal(h.state.spotifySeekRequest, null);
+  assert.equal(h.state.isSpotifyPaused, false);
+  assert.equal(h.state.isSpotifyPlaying, false);
+  h.state.updateSpotifyPlayback({ currentTime: 75, duration: 120, playing: true, trackId: "first-track" });
+  assert.equal(h.state.spotifyCurrentTime, 0, "late events from the previous track are ignored");
+});
+
+test("mute restores the previous volume and the slider can unmute", () => {
+  const h = audioHarness();
+  h.state.setPortfolioVolume(0.65);
+  h.state.setPortfolioMuted(true);
+  assert.equal(h.state.portfolioVolume, 0);
+  assert.equal(h.state.isPortfolioMuted, true);
+  h.state.setPortfolioMuted(false);
+  assert.equal(h.state.portfolioVolume, 0.65);
+  h.state.setPortfolioVolume(0);
+  assert.equal(h.state.isPortfolioMuted, true);
+  h.state.setPortfolioVolume(0.3);
+  assert.equal(h.state.isPortfolioMuted, false);
+  assert.equal(h.state.lastAudibleVolume, 0.3);
 });

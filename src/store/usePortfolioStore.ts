@@ -38,6 +38,14 @@ interface PortfolioState {
   isSpotifyPaused: boolean;
   isCardOpen: boolean;
   portfolioVolume: number;
+  isPortfolioMuted: boolean;
+  lastAudibleVolume: number;
+  reduceMotion: boolean;
+  spotifyCurrentTime: number;
+  spotifyDuration: number;
+  isSpotifyPlaying: boolean;
+  spotifyPlayRequest: number;
+  spotifySeekRequest: { id: number; trackId: string; time: number } | null;
   setActiveRoute: (route: string) => void;
   setActiveEntity: (entity: PortfolioEntity | null) => void;
   setActiveCard: (card: CardType) => void;
@@ -63,6 +71,11 @@ interface PortfolioState {
   toggleCard: () => void;
   openCard: () => void;
   setPortfolioVolume: (volume: number) => void;
+  setPortfolioMuted: (muted: boolean) => void;
+  setReduceMotion: (reduceMotion: boolean) => void;
+  updateSpotifyPlayback: (playback: { currentTime: number; duration: number; playing: boolean; trackId?: string }) => void;
+  playSpotify: () => void;
+  seekSpotify: (time: number) => void;
 }
 
 let utteranceCounter = 0;
@@ -103,6 +116,14 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
   isSpotifyPaused: false,
   isCardOpen: true,
   portfolioVolume: DEFAULT_PORTFOLIO_VOLUME,
+  isPortfolioMuted: false,
+  lastAudibleVolume: DEFAULT_PORTFOLIO_VOLUME,
+  reduceMotion: false,
+  spotifyCurrentTime: 0,
+  spotifyDuration: 0,
+  isSpotifyPlaying: false,
+  spotifyPlayRequest: 0,
+  spotifySeekRequest: null,
   setActiveRoute: (route) => set({ activeRoute: route }),
   setActiveEntity: (entity) => set({ activeEntity: entity }),
   setActiveCard: (card) =>
@@ -201,12 +222,53 @@ export const usePortfolioStore = create<PortfolioState>((set, get) => ({
   setLatestRouterPayload: (latestRouterPayload) => set({ latestRouterPayload }),
   setLatestRouterResponse: (latestRouterResponse) => set({ latestRouterResponse }),
   setSelectedSpotifyTrackId: (selectedSpotifyTrackId) =>
-    set({ selectedSpotifyTrackId, isSpotifyPaused: false }),
+    set((state) => ({
+      selectedSpotifyTrackId,
+      isSpotifyPaused: false,
+      spotifyPlayRequest: state.spotifyPlayRequest + 1,
+      ...(selectedSpotifyTrackId === state.selectedSpotifyTrackId
+        ? {}
+        : { spotifyCurrentTime: 0, spotifyDuration: 0, isSpotifyPlaying: false, spotifySeekRequest: null }),
+    })),
   setSpotifyPaused: (isSpotifyPaused) => set({ isSpotifyPaused }),
   toggleSpotifyPaused: () =>
     set((state) => ({ isSpotifyPaused: !state.isSpotifyPaused })),
   toggleCard: () => set((state) => ({ isCardOpen: !state.isCardOpen })),
   openCard: () => set({ isCardOpen: true }),
-  setPortfolioVolume: (portfolioVolume) =>
-    set({ portfolioVolume: clampVolume(portfolioVolume) }),
+  setPortfolioVolume: (volume) => {
+    const portfolioVolume = clampVolume(volume);
+    set((state) => ({
+      portfolioVolume,
+      isPortfolioMuted: portfolioVolume === 0,
+      lastAudibleVolume: portfolioVolume > 0 ? portfolioVolume : state.lastAudibleVolume,
+    }));
+  },
+  setPortfolioMuted: (isPortfolioMuted) =>
+    set((state) => ({
+      isPortfolioMuted,
+      portfolioVolume: isPortfolioMuted ? 0 : state.lastAudibleVolume,
+      lastAudibleVolume: state.portfolioVolume > 0 ? state.portfolioVolume : state.lastAudibleVolume,
+    })),
+  setReduceMotion: (reduceMotion) => set({ reduceMotion }),
+  updateSpotifyPlayback: ({ currentTime, duration, playing, trackId }) => {
+    if (trackId && trackId !== get().selectedSpotifyTrackId) return;
+    set({
+      spotifyCurrentTime: Number.isFinite(currentTime) ? Math.max(0, currentTime) : 0,
+      spotifyDuration: Number.isFinite(duration) ? Math.max(0, duration) : 0,
+      isSpotifyPlaying: playing,
+    });
+  },
+  playSpotify: () =>
+    set((state) => ({ isSpotifyPaused: false, spotifyPlayRequest: state.spotifyPlayRequest + 1 })),
+  seekSpotify: (time) => {
+    const state = get();
+    if (!Number.isFinite(time) || state.spotifyDuration <= 0) return;
+    set({
+      spotifySeekRequest: {
+        id: (state.spotifySeekRequest?.id ?? 0) + 1,
+        trackId: state.selectedSpotifyTrackId,
+        time: Math.max(0, Math.min(time, state.spotifyDuration)),
+      },
+    });
+  },
 }));

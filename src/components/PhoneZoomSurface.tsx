@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useAnimationControls, useIsPresent, useReducedMotion, type HTMLMotionProps } from "framer-motion";
+import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
+import { motion, useAnimationControls, useIsPresent, type HTMLMotionProps } from "framer-motion";
 import { useCallback, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import type { PhoneScreenState } from "@/types";
 import { iconTransform, type PhoneIconOrigin } from "@/utils/phone-motion";
@@ -8,7 +9,7 @@ import { iconTransform, type PhoneIconOrigin } from "@/utils/phone-motion";
 const expanded = { x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 1 };
 
 export function PhoneIconButton(props: HTMLMotionProps<"button">) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useReducedMotionPreference();
   return <motion.button {...props} whileHover={reducedMotion ? undefined : { scale: 1.025 }} whileTap={reducedMotion ? undefined : { scale: 0.94 }} transition={{ type: "spring", stiffness: 520, damping: 30 }} />;
 }
 
@@ -25,7 +26,7 @@ export function PhoneZoomSurface({
   const surfaceRef = useRef<HTMLDivElement>(null);
   const controls = useAnimationControls();
   const isPresent = useIsPresent();
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useReducedMotionPreference();
   const initialOrigin = useRef(origin);
   const hasEntered = useRef(false);
 
@@ -51,6 +52,7 @@ export function PhoneZoomSurface({
   useLayoutEffect(() => {
     if (!isPresent) return;
     if (!initialOrigin.current || reducedMotion) {
+      hasEntered.current = true;
       controls.set(expanded);
       return;
     }

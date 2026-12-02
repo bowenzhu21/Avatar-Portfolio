@@ -1,9 +1,10 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { allChatContacts, getChatContactById } from "@/data/chatContacts";
+import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
 import type { ChatContactId, MessagesChatMessage } from "@/types";
 import styles from "./MessagesApp.module.css";
 
@@ -44,7 +45,7 @@ export function MessagesApp({
   error,
 }: MessagesAppProps) {
   const [draft, setDraft] = useState("");
-  const reduceMotion = useReducedMotion() ?? false;
+  const reduceMotion = useReducedMotionPreference();
   const selectedContact = selectedContactId ? getChatContactById(selectedContactId) : null;
   const selectedMessages = selectedContactId ? threads[selectedContactId] ?? [] : [];
   const isSending = Boolean(selectedContactId && sendingContactId === selectedContactId);
@@ -277,12 +278,16 @@ function MessageHistory({
       <div className="pb-2 text-center text-[0.72rem] text-[#8b8b92]">
         {formatThreadDay(messages[0]?.timestamp ?? Date.now())}
       </div>
-      <div className="space-y-1.5">
+      <div>
         {/* A new thread mounts without replaying entrances for its saved history. */}
         <AnimatePresence initial={false}>
-          {messages.map((message) => (
-            <MessageBubble key={message.id} message={message} reduceMotion={reduceMotion} />
-          ))}
+          {messages.map((message, index) => {
+            const previous = messages[index - 1];
+            const next = messages[index + 1];
+            const continuesGroup = Boolean(previous && previous.sender === message.sender && message.timestamp - previous.timestamp < 5 * 60 * 1000);
+            const endsGroup = !next || next.sender !== message.sender || next.timestamp - message.timestamp >= 5 * 60 * 1000;
+            return <MessageBubble key={message.id} message={message} reduceMotion={reduceMotion} continuesGroup={continuesGroup} endsGroup={endsGroup} isFirst={index === 0} />;
+          })}
           {isSending ? <TypingBubble key="typing" reduceMotion={reduceMotion} /> : null}
         </AnimatePresence>
       </div>
@@ -290,7 +295,13 @@ function MessageHistory({
   );
 }
 
-function MessageBubble({ message, reduceMotion }: { message: MessagesChatMessage; reduceMotion: boolean }) {
+function MessageBubble({ message, reduceMotion, continuesGroup, endsGroup, isFirst }: {
+  message: MessagesChatMessage;
+  reduceMotion: boolean;
+  continuesGroup: boolean;
+  endsGroup: boolean;
+  isFirst: boolean;
+}) {
   const outgoing = message.sender === "user";
 
   return (
@@ -298,14 +309,14 @@ function MessageBubble({ message, reduceMotion }: { message: MessagesChatMessage
       initial={reduceMotion ? false : { opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: reduceMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
-      className={`flex ${outgoing ? "justify-end" : "justify-start"}`}
+      className={`flex ${outgoing ? "justify-end" : "justify-start"} ${isFirst ? "" : continuesGroup ? "mt-1" : "mt-3"}`}
     >
       <div
         className={[
-          "max-w-[78%] rounded-[1.45rem] px-3.5 py-2.5 text-[0.9rem] leading-5 shadow-[0_1px_0_rgba(0,0,0,0.04)]",
+          "max-w-[84%] whitespace-pre-wrap break-words rounded-[1.25rem] px-3.5 py-2.5 text-[0.9rem] leading-[1.4rem]",
           outgoing
-            ? "rounded-br-[0.45rem] bg-[#0a84ff] text-white"
-            : "rounded-bl-[0.45rem] bg-[#e9e9eb] text-[#111111]",
+            ? `bg-[#0a84ff] text-white ${endsGroup ? "rounded-br-[0.4rem]" : ""}`
+            : `bg-[#ededf0] text-[#111111] ${endsGroup ? "rounded-bl-[0.4rem]" : ""}`,
         ].join(" ")}
       >
         {message.text}
@@ -321,7 +332,7 @@ function TypingBubble({ reduceMotion }: { reduceMotion: boolean }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, transition: { duration: reduceMotion ? 0 : 0.12 } }}
       transition={{ duration: reduceMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
-      className="flex justify-start"
+      className="mt-3 flex justify-start"
       role="status"
     >
       <span className="sr-only">Typing</span>
@@ -330,7 +341,7 @@ function TypingBubble({ reduceMotion }: { reduceMotion: boolean }) {
           {[0, 1, 2].map((index) => (
             <span
               key={index}
-              className={`${styles.typingDot} h-1.5 w-1.5 rounded-full bg-[#8b8b92]`}
+              className={`${styles.typingDot} ${reduceMotion ? styles.stillDot : ""} h-1.5 w-1.5 rounded-full bg-[#8b8b92]`}
               style={{ animationDelay: `${index * 160}ms` }}
             />
           ))}
@@ -353,6 +364,16 @@ function MessageComposer({
   disabled: boolean;
   error: string | null;
 }) {
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    textarea.style.height = "0px";
+    textarea.style.height = `${Math.min(textarea.scrollHeight, 112)}px`;
+    textarea.style.overflowY = textarea.scrollHeight > 112 ? "auto" : "hidden";
+  }, [draft]);
+
   function handleKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) {
       return;
@@ -368,32 +389,34 @@ function MessageComposer({
   }
 
   return (
-    <div className="glass-surface-light border-t bg-white/70 px-3 pb-4 pt-2">
-      {error ? <p className="pb-2 text-[0.72rem] text-[#c24b4b]">{error}</p> : null}
+    <div className="glass-surface-light border-t bg-white/80 px-3 pb-4 pt-2.5">
+      {error ? <p role="alert" className="px-2 pb-2 text-[0.72rem] text-[#c24b4b]">{error}</p> : null}
       <form
-        className="flex items-end gap-2"
+        className="flex min-h-[3rem] items-end gap-2 rounded-[1.6rem] border border-black/10 bg-white py-1 pl-4 pr-1 shadow-[0_1px_3px_rgba(0,0,0,0.025)] transition focus-within:border-[#0a84ff]/40"
         onSubmit={(event) => {
           event.preventDefault();
-          void onSend();
+          if (draft.trim() && !disabled) void onSend();
         }}
       >
-        <div className="flex min-h-[2.7rem] flex-1 items-end rounded-[1.45rem] border border-black/8 bg-white px-3 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]">
+        <div className="min-w-0 flex-1 py-2">
           <textarea
+            ref={textareaRef}
             value={draft}
             onChange={(event) => onChange(event.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="iMessage"
+            aria-label="Message"
             rows={1}
-            className="max-h-28 min-h-[1.2rem] w-full resize-none bg-transparent text-[0.9rem] leading-5 text-[#111111] outline-none placeholder:text-[#9a9aa1]"
+            className="block max-h-28 min-h-[1.4rem] w-full resize-none bg-transparent text-base leading-[1.4rem] text-[#111111] outline-none placeholder:text-[#9a9aa1]"
           />
         </div>
         <button
           type="submit"
           disabled={!draft.trim() || disabled}
-          className="flex h-[2.5rem] w-[2.5rem] items-center justify-center rounded-full bg-[#0a84ff] text-[1rem] text-white transition hover:brightness-105 disabled:bg-[#c7d8ee]"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0a84ff] text-white transition duration-150 hover:brightness-105 active:scale-95 disabled:bg-[#ededf0] disabled:text-[#aaaab0] disabled:active:scale-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007aff]"
           aria-label="Send message"
         >
-          ↑
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" className="h-5 w-5" aria-hidden="true"><path d="M10 15.5v-11m-4 4 4-4 4 4" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
       </form>
     </div>

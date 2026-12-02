@@ -1,6 +1,8 @@
 "use client";
 
-import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "framer-motion";
+import { AppNavigationContext } from "@/components/apps/AppNavigation";
+import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
+import { AnimatePresence, motion, useIsPresent } from "framer-motion";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -52,7 +54,7 @@ function PhoneScreenTransition({ children, folder, ...zoomProps }: {
   returnOrigin: (destination: PhoneScreenState) => PhoneIconOrigin | undefined;
 }) {
   const isPresent = useIsPresent();
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useReducedMotionPreference();
   const className = "absolute inset-0 z-10 flex min-h-0 flex-col overflow-hidden rounded-[2.5rem]";
 
   if (!folder) {
@@ -578,6 +580,7 @@ export function PortfolioRouteView({ route }: PortfolioRouteViewProps) {
   const showTopBar = phoneScreen.view !== "detail";
   const clipScreenShell = phoneScreen.view !== "home";
   const parent = getPhoneParent(phoneScreen);
+  const integratedHeader = phoneScreen.view === "detail" && (phoneScreen.app === "projects" || phoneScreen.app === "primitives" || phoneScreen.app === "experience" || visibleEntity?.id === "school");
 
   return (
     <div ref={viewportRef} onClickCapture={captureLaunch} className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-[2.5rem]" style={wallpaperStyle}>
@@ -587,7 +590,8 @@ export function PortfolioRouteView({ route }: PortfolioRouteViewProps) {
       </div>
       <AnimatePresence mode="sync" initial={false} custom={phoneScreen} onExitComplete={restoreHomeFocus}>
         {phoneScreen.view !== "home" ? <PhoneScreenTransition key={currentScreenKey} folder={phoneScreen.view === "list"} viewportRef={viewportRef} origin={launchOrigin} returnOrigin={returnOrigin}>
-          {parent ? (
+          <AppNavigationContext.Provider value={parent ? { title: parent.title, onBack: () => navigateTo(parent.route) } : null}>
+          {parent && !integratedHeader ? (
             <nav aria-label="Portfolio navigation" className="shrink-0 bg-black/15 px-5 pb-1 pt-3">
               <button
                 type="button"
@@ -737,6 +741,7 @@ export function PortfolioRouteView({ route }: PortfolioRouteViewProps) {
               </div>
             )}
           </div>
+          </AppNavigationContext.Provider>
         </PhoneScreenTransition> : null}
       </AnimatePresence>
     </div>

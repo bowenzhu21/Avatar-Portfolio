@@ -1,199 +1,53 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
-import { useState } from "react";
+import { AppHeader } from "@/components/apps/AppNavigation";
 import { experienceScreens } from "@/data/experienceScreens";
-
-const experienceTabs = [
-  { id: "home", label: "Home", iconSrc: "/appicons/home.webp" },
-  { id: "highlights", label: "Highlights", iconSrc: "/appicons/highlights.png" },
-] as const;
-
-type ExperienceTabId = (typeof experienceTabs)[number]["id"];
 
 export function ExperienceApp({ screenId }: { screenId: keyof typeof experienceScreens }) {
   const screen = experienceScreens[screenId];
-  const [activeTab, setActiveTab] = useState<ExperienceTabId>("home");
-  const isLightText = screen.textTone === "light";
-  const shellStyle = screen.backgroundImageSrc
-    ? {
-        backgroundImage: `url("${screen.backgroundImageSrc}")`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-      }
-    : { background: screen.background };
+  if (screenId === "school") return <EducationApp />;
 
   return (
-    <div
-      className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-[2.45rem]"
-      style={shellStyle}
-    >
-      <div className={`relative z-10 flex min-h-0 flex-1 flex-col ${isLightText ? "text-white" : "text-[#172033]"}`}>
-        <header className={`border-b px-5 pb-5 pt-5 ${isLightText ? "glass-surface bg-black/10" : "glass-surface-light bg-white/[0.16]"}`}>
-          <h1 className={`text-[2.1rem] font-semibold tracking-[-0.07em] ${isLightText ? "text-white" : "text-[#172033]"}`}>
-            {screen.title}
-          </h1>
-        </header>
-
-        <div className="min-h-0 flex-1 overflow-hidden">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, x: 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -16 }}
-              transition={{ duration: 0.22, ease: "easeOut" }}
-              className="h-full overflow-y-auto px-5 pb-28 pt-5"
-            >
-              {activeTab === "home" ? (
-                <OverviewPage screenId={screenId} />
-              ) : (
-                <HighlightsPage screenId={screenId} />
-              )}
-            </motion.div>
-          </AnimatePresence>
+    <div className="experience-app" style={{ background: screen.background }}>
+      {screen.backgroundImageSrc ? <div className="experience-background" style={{ backgroundImage: `url("${screen.backgroundImageSrc}")` }} aria-hidden="true" /> : null}
+      <div className="experience-shade" aria-hidden="true" />
+      <AppHeader title={screen.title} />
+      <div className="app-scroll relative min-h-0 flex-1 overflow-y-auto px-6 pb-9 pt-6">
+        <div className="flex items-center gap-4">
+          <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl shadow-lg"><Image src={screen.iconSrc} alt="" fill sizes="64px" className="object-cover" /></div>
+          <div><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/65">{screen.status === "incoming" ? "Up next" : "Experience"}</p><h1 className="mt-1 text-[25px] font-semibold leading-tight tracking-[-0.04em]">{screen.title}</h1></div>
         </div>
-
-        {screen.status !== "incoming" ? <nav
-          className={`absolute inset-x-7 bottom-5 z-20 overflow-hidden rounded-[1.7rem] border ${isLightText ? "glass-surface-strong bg-black/[0.16]" : "glass-surface-light bg-white/40"}`}
-        >
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/72 to-transparent" />
-          <div className="absolute left-6 top-0 h-[55%] w-[34%] rounded-full bg-white/[0.12] blur-2xl" />
-          <div className="absolute right-10 top-[18%] h-[38%] w-[22%] rounded-full bg-white/[0.05] blur-xl" />
-          <div className="absolute inset-0 bg-white/[0.008]" />
-          <div className="relative grid grid-cols-2 gap-1 px-3 py-1.5">
-            {experienceTabs.map((tab) => {
-              const active = tab.id === activeTab;
-
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`mx-auto w-[3.15rem] rounded-[1.1rem] px-1 py-1.5 text-center transition ${
-                    isLightText
-                      ? active ? "bg-white/[0.16]" : "hover:bg-white/10"
-                      : active ? "bg-black/[0.08]" : "hover:bg-black/5"
-                  }`}
-                  aria-pressed={active}
-                  aria-label={tab.label}
-                >
-                  <div className="relative mx-auto h-6 w-6">
-                    <Image
-                      src={tab.iconSrc}
-                      alt={`${tab.label} icon`}
-                      fill
-                      sizes="24px"
-                      className={`object-contain brightness-0 transition ${isLightText ? "invert" : ""} ${active ? "scale-105 opacity-100" : "opacity-70"}`}
-                    />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </nav> : null}
+        <h2 className="mt-6 text-[19px] font-medium leading-snug tracking-tight">{screen.role}</h2>
+        <dl className="mt-5 space-y-3 rounded-2xl border border-white/10 bg-white/[0.06] p-4 text-xs">
+          <div className="flex justify-between gap-3"><dt className="text-white/50">When</dt><dd className="text-right text-white/90">{screen.date}</dd></div>
+          {screen.location ? <div className="flex justify-between gap-3"><dt className="text-white/50">Where</dt><dd className="text-right text-white/90">{screen.location}</dd></div> : null}
+        </dl>
+        {screen.description ? <p className="mt-6 text-[14px] leading-7 text-white/80">{screen.description}</p> : null}
+        {screen.bullets.length ? <section className="mt-8"><h2 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/50">What I worked on</h2><ul className="mt-2 divide-y divide-white/10">{screen.bullets.map((bullet) => <li key={bullet} className="flex gap-3 py-5"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: screen.accent }} /><p className="text-[13px] leading-[1.85] text-white/85">{bullet}</p></li>)}</ul></section> : null}
       </div>
     </div>
   );
 }
 
-function OverviewPage({
-  screenId,
-}: {
-  screenId: keyof typeof experienceScreens;
-}) {
-  const screen = experienceScreens[screenId];
-  const typeLabel = screenId === "school" ? "Education" : screen.status === "incoming" ? "Up next" : "Experience";
-  const isLightText = screen.textTone === "light";
-
+function EducationApp() {
+  const school = experienceScreens.school;
+  const honours = school.bullets[0].split(" | ");
+  const academicDetails = school.bullets[1].split(" | ");
   return (
-    <div className="space-y-6">
-      <div className={`relative overflow-hidden rounded-[2rem] border ${isLightText ? "glass-surface bg-black/[0.12]" : "glass-surface-light bg-white/[0.12]"}`}>
-        <div className={`absolute inset-0 ${
-          isLightText
-            ? "bg-[linear-gradient(180deg,rgba(0,0,0,0.32),rgba(0,0,0,0.18))]"
-            : "bg-[linear-gradient(180deg,rgba(255,255,255,0.16),rgba(255,255,255,0.06))]"
-        }`} />
-        <div className="relative flex min-h-[18rem] flex-col justify-between p-5">
-          <div className={`relative h-16 w-16 overflow-hidden rounded-[1.25rem] ${screenId === "stealth" ? "bg-black" : "border border-white/50"} shadow-[0_14px_28px_rgba(25,30,48,0.14)]`}>
-            <Image
-              src={screen.iconSrc}
-              alt={screen.title}
-              fill
-              sizes="64px"
-              className="object-cover"
-              priority
-            />
-          </div>
-
-          <div className="max-w-[18rem]">
-            <p
-              className="text-[10px] uppercase tracking-[0.26em]"
-              style={{ color: `${screen.accent}` }}
-            >
-              {typeLabel}
-            </p>
-            <p className={`mt-2 text-[1.05rem] font-medium leading-6 ${isLightText ? "text-white" : "text-[#172033]"}`}>
-              {screen.role}
-            </p>
-            <p className={`mt-1 text-[0.78rem] ${isLightText ? "text-white/78" : "text-[#41516d]"}`}>
-              {screen.date}
-              {screen.location ? ` | ${screen.location}` : ""}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {screen.description ? (
-        <div className="border-l pl-4" style={{ borderColor: `${screen.accent}55` }}>
-          <p className={`text-[0.88rem] leading-7 ${isLightText ? "text-white/84" : "text-[#23314a]"}`}>{screen.description}</p>
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-function HighlightsPage({
-  screenId,
-}: {
-  screenId: keyof typeof experienceScreens;
-}) {
-  const screen = experienceScreens[screenId];
-  const isLightText = screen.textTone === "light";
-
-  if (!screen.bullets.length) {
-    return (
-      <div
-        className={`rounded-[1.7rem] border px-4 py-4 text-[0.82rem] leading-6 ${isLightText ? "glass-surface bg-black/[0.12] text-white/84" : "glass-surface-light bg-white/[0.12] text-[#31415e]"}`}
-      >
-        No detailed highlights have been added for this experience yet.
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-6">
-      <ol className="space-y-0">
-        {screen.bullets.map((bullet, index) => {
-          const isLast = index === screen.bullets.length - 1;
-
-          return (
-            <li key={bullet} className={`relative pl-12 ${isLast ? "" : "pb-8"}`}>
-              {!isLast ? (
-                <span className={`absolute left-[0.96rem] top-9 bottom-0 w-px ${isLightText ? "bg-white/[0.16]" : "bg-[#172033]/12"}`} />
-              ) : null}
-              <span
-                className={`absolute left-0 top-0 flex h-8 w-8 items-center justify-center rounded-full border bg-white/[0.12] text-[11px] font-semibold ${isLightText ? "glass-surface text-white" : "glass-surface-light text-[#172033]"}`}
-                style={{ borderColor: `${screen.accent}55` }}
-              >
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <p className={`pt-1 text-[0.82rem] leading-6 ${isLightText ? "text-white/84" : "text-[#22314a]"}`}>{bullet}</p>
-            </li>
-          );
-        })}
-      </ol>
+    <div className="education-app">
+      <AppHeader title="Education" trailing={<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>} />
+      <article className="app-scroll min-h-0 flex-1 overflow-y-auto px-6 pb-8 pt-6">
+        <div className="flex items-center gap-3"><div className="relative h-11 w-11 overflow-hidden rounded-xl"><Image src={school.iconSrc} alt="" fill sizes="44px" className="object-cover" /></div><span className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#9b7928]">Learning & building</span></div>
+        <h1 className="mt-5 text-[29px] font-bold leading-[1.15] tracking-[-0.045em]">University of<br />Waterloo</h1>
+        <p className="mt-3 text-[15px] font-medium leading-6">{school.role}</p>
+        <p className="mt-2 text-xs text-[#8c877e]">{school.date}</p>
+        <div className="education-divider" />
+        <p className="text-[13px] leading-[1.9] text-[#656059]">{school.description}</p>
+        <section className="mt-7"><h2 className="education-heading">Academics</h2><div className="mt-3 flex items-baseline gap-2"><span className="text-[32px] font-semibold tracking-tight">{academicDetails[0].replace(" GPA", "")}</span><span className="text-sm text-[#8c877e]">GPA</span></div></section>
+        <section className="mt-7"><h2 className="education-heading">Honours & awards</h2><ul className="education-list">{honours.map((honour) => <li key={honour}><span aria-hidden="true" className="education-dot" /><span>{honour}</span></li>)}</ul></section>
+        <section className="mt-7"><h2 className="education-heading">Competitions</h2><ul className="education-list">{academicDetails.slice(1).map((detail) => <li key={detail}><span aria-hidden="true" className="education-dot" /><span>{detail.replace("Competitions: ", "")}</span></li>)}</ul></section>
+      </article>
     </div>
   );
 }

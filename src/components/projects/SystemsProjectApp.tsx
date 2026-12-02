@@ -78,11 +78,11 @@ export function SystemsProjectApp({ projectId }: { projectId: SystemsProjectId }
       summary={project.summary}
       bullets={project.bullets}
       preview={{
-        src: coverSrc,
-        alt: `${project.title} conceptual cover artwork`,
-        fit: "cover",
+        src: `/projects/${projectId}/demo.jpg`,
+        alt: project.demoAlt,
+        fit: "contain",
         label: project.category,
-        aspectRatio: 1.3,
+        aspectRatio: 1.6,
       }}
       primaryAction={{ title: project.action, href: demoUrl }}
       galleryImages={[

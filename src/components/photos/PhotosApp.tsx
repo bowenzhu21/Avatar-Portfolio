@@ -1,9 +1,11 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "framer-motion";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { photoLibrary } from "@/data/photos";
+import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
+import { resolvePhotoGestureAxis, resolvePhotoSwipe, type PhotoGestureAxis } from "@/utils/photo-gestures";
 import type { PhotoAsset } from "@/types";
 
 type PhotoRect = { left: number; top: number; width: number; height: number };
@@ -88,10 +90,10 @@ export function PhotosApp() {
     });
   }
 
-  async function showAdjacent(direction: -1 | 1) {
+  async function showPhoto(index: number) {
     if (isClosing || activeIndex === null) return;
     const current = pendingIndexRef.current ?? activeIndex;
-    const nextIndex = Math.max(0, Math.min(photoLibrary.length - 1, current + direction));
+    const nextIndex = Math.max(0, Math.min(photoLibrary.length - 1, index));
     if (nextIndex === current) return;
 
     const request = ++navigationRequestRef.current;
@@ -119,11 +121,11 @@ export function PhotosApp() {
   }
 
   function showPrevious() {
-    void showAdjacent(-1);
+    if (activeIndex !== null) void showPhoto((pendingIndexRef.current ?? activeIndex) - 1);
   }
 
   function showNext() {
-    void showAdjacent(1);
+    if (activeIndex !== null) void showPhoto((pendingIndexRef.current ?? activeIndex) + 1);
   }
 
   useEffect(() => () => { navigationRequestRef.current += 1; }, []);
@@ -150,9 +152,29 @@ export function PhotosApp() {
         thumbnailRefs={thumbnailRefs}
         isViewerOpen={activePhoto !== null}
       />
+      {!activePhoto ? (
+        <div className="pointer-events-none absolute inset-x-4 bottom-4 z-10 flex justify-center">
+          <div className="glass-surface-light pointer-events-auto flex items-center gap-3 rounded-full border bg-white/80 py-2 pl-4 pr-2 text-[#22242a] shadow-[0_6px_24px_rgba(0,0,0,0.12)]">
+            <div className="flex items-baseline gap-2">
+              <h1 className="text-[0.88rem] font-semibold tracking-[-0.02em]">Library</h1>
+              <span className="text-[0.7rem] text-black/50">{photoLibrary.length} photos</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => scrollContainerRef.current?.scrollTo({ top: 0, behavior: "auto" })}
+              aria-label="Scroll to newest photos"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-black/[0.045] transition hover:bg-black/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#007aff]"
+            >
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-4 w-4" aria-hidden="true"><path d="m5.5 9 4.5-4.5L14.5 9M10 5v10.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>
+          </div>
+        </div>
+      ) : null}
       {activePhoto && activeIndex !== null ? (
         <PhotoViewer
           photo={activePhoto}
+          photoIndex={activeIndex}
+          photoItems={photoLibrary}
           preview={thumbnailPreview(activeIndex)}
           viewportRef={viewportRef}
           launchRect={launchRect}
@@ -164,6 +186,7 @@ export function PhotosApp() {
           onCloseComplete={finishClose}
           onPrevious={showPrevious}
           onNext={showNext}
+          onSelectPhoto={(index) => { void showPhoto(index); }}
         />
       ) : null}
     </div>
@@ -188,7 +211,7 @@ function PhotosLibraryGrid({
       ref={scrollContainerRef}
       inert={isViewerOpen || undefined}
       aria-hidden={isViewerOpen || undefined}
-      className="photos-scrollbar h-full overflow-y-scroll overscroll-contain bg-[#f7f7f8] px-[2px] pb-3 pt-[2px]"
+      className="photos-scrollbar h-full overflow-y-scroll overscroll-contain bg-[#f7f7f8] px-[2px] pb-20 pt-[2px]"
     >
       <div className="grid grid-cols-3 gap-[1px]">
         {photoItems.map((photo, index) => (
@@ -220,6 +243,8 @@ function PhotosLibraryGrid({
 
 function PhotoViewer({
   photo,
+  photoIndex,
+  photoItems,
   preview,
   viewportRef,
   launchRect,
@@ -231,8 +256,11 @@ function PhotoViewer({
   onCloseComplete,
   onPrevious,
   onNext,
+  onSelectPhoto,
 }: {
   photo: PhotoAsset;
+  photoIndex: number;
+  photoItems: PhotoAsset[];
   preview: PhotoPreview | null;
   viewportRef: React.RefObject<HTMLDivElement | null>;
   launchRect: PhotoRect | null;
@@ -244,10 +272,15 @@ function PhotoViewer({
   onCloseComplete: () => void;
   onPrevious: () => void;
   onNext: () => void;
+  onSelectPhoto: (index: number) => void;
 }) {
-  const reduceMotion = useReducedMotion();
-  const touchStartXRef = useRef<number | null>(null);
+  const reduceMotion = useReducedMotionPreference();
+  const touchStartRef = useRef<{ x: number; y: number; axis: PhotoGestureAxis } | null>(null);
+  const dragY = useMotionValue(0);
+  const dragScale = useTransform(dragY, [0, 200], [1, 0.94]);
   const doneRef = useRef<HTMLButtonElement | null>(null);
+  const filmstripRef = useRef<HTMLDivElement | null>(null);
+  const selectedThumbnailRef = useRef<HTMLButtonElement | null>(null);
   const [viewportSize, setViewportSize] = useState(() => ({
     width: viewportRef.current?.clientWidth ?? 360,
     height: viewportRef.current?.clientHeight ?? 750,
@@ -262,24 +295,50 @@ function PhotoViewer({
     return () => observer.disconnect();
   }, [viewportRef]);
 
+  useEffect(() => {
+    const strip = filmstripRef.current;
+    const selected = selectedThumbnailRef.current;
+    if (!strip || !selected) return;
+    strip.scrollTo({ left: selected.offsetLeft - (strip.clientWidth - selected.offsetWidth) / 2, behavior: reduceMotion ? "auto" : "smooth" });
+  }, [photoIndex, reduceMotion]);
+
+  function settleDrag() {
+    if (reduceMotion) dragY.set(0);
+    else animate(dragY, 0, { duration: 0.25, ease: photoEase });
+  }
+
+  function handleTouchMove(event: React.TouchEvent<HTMLDivElement>) {
+    const start = touchStartRef.current;
+    const touch = event.touches[0];
+    if (event.touches.length !== 1) { touchStartRef.current = null; settleDrag(); return; }
+    if (!start || !touch || isClosing) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    start.axis = resolvePhotoGestureAxis(dx, dy, start.axis);
+    if (start.axis === "y" && !reduceMotion) dragY.set(Math.max(0, dy) * 0.7);
+  }
+
   function handleTouchEnd(event: React.TouchEvent<HTMLDivElement>) {
-    const startX = touchStartXRef.current;
-    const endX = event.changedTouches[0]?.clientX ?? null;
-    touchStartXRef.current = null;
-    if (startX === null || endX === null || isClosing) return;
-    if (endX - startX > 44 && hasPrevious) onPrevious();
-    if (endX - startX < -44 && hasNext) onNext();
+    const start = touchStartRef.current;
+    const touch = event.changedTouches[0];
+    touchStartRef.current = null;
+    settleDrag();
+    if (!start || !touch || isClosing) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    const intent = resolvePhotoSwipe(dx, dy, start.axis);
+    if (intent === "dismiss") onClose();
+    if (intent === "previous" && hasPrevious) onPrevious();
+    if (intent === "next" && hasNext) onNext();
   }
 
   return (
     <div
       role="dialog"
       aria-label="Photo viewer"
+      aria-modal="true"
       inert={isClosing || undefined}
       className="absolute inset-0 z-20"
-      onTouchStart={(event) => { touchStartXRef.current = event.touches[0]?.clientX ?? null; }}
-      onTouchEnd={handleTouchEnd}
-      onTouchCancel={() => { touchStartXRef.current = null; }}
     >
       <motion.div
         initial={{ opacity: reduceMotion ? 1 : 0 }}
@@ -287,26 +346,39 @@ function PhotoViewer({
         transition={{ duration: reduceMotion ? 0 : 0.28, ease: photoEase }}
         className="absolute inset-0 bg-black"
       />
-      <AnimatePresence initial={true}>
-        <PhotoFrame
-          key={photo.id}
-          photo={photo}
-          preview={preview}
-          viewportSize={viewportSize}
-          launchRect={launchRect}
-          returnRect={returnRect}
-          isClosing={isClosing}
-          onCloseComplete={onCloseComplete}
-        />
-      </AnimatePresence>
+      <motion.div
+        className="absolute inset-0 touch-none"
+        style={{ y: dragY, scale: dragScale }}
+        onTouchStart={(event) => {
+          const touch = event.touches[0];
+          touchStartRef.current = event.touches.length === 1 && touch ? { x: touch.clientX, y: touch.clientY, axis: null } : null;
+        }}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={() => { touchStartRef.current = null; settleDrag(); }}
+      >
+        <AnimatePresence initial={true}>
+          <PhotoFrame
+            key={photo.id}
+            photo={photo}
+            preview={preview}
+            viewportSize={viewportSize}
+            launchRect={launchRect}
+            returnRect={returnRect}
+            isClosing={isClosing}
+            onCloseComplete={onCloseComplete}
+          />
+        </AnimatePresence>
+      </motion.div>
       <motion.div
         initial={{ opacity: reduceMotion ? 1 : 0 }}
         animate={{ opacity: isClosing ? 0 : 1 }}
         transition={{ duration: reduceMotion ? 0 : 0.18, delay: isClosing || reduceMotion ? 0 : 0.12 }}
         className="pointer-events-none absolute inset-0 text-white"
       >
-        <div className="absolute inset-x-0 top-0 flex items-center justify-between px-4 pb-3 pt-4">
-          <button ref={doneRef} type="button" onClick={onClose} className="pointer-events-auto text-[1rem] font-medium text-[#0a84ff]">Done</button>
+        <div className="absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-black/60 to-transparent px-4 pb-5 pt-3">
+          <button ref={doneRef} type="button" onClick={onClose} className="pointer-events-auto min-h-10 rounded-full px-2 text-[0.9rem] font-medium text-white/90 transition hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">Done</button>
+          <span className="pr-2 text-[0.72rem] tabular-nums text-white/60" aria-live="polite">{photoIndex + 1} / {photoItems.length}</span>
         </div>
         {hasPrevious ? (
           <button type="button" onClick={onPrevious} className="pointer-events-auto absolute left-0 top-1/2 flex h-20 w-14 -translate-y-1/2 items-center justify-start bg-gradient-to-r from-black/28 to-transparent pl-2 text-3xl text-white/88 transition hover:text-white" aria-label="Previous photo">
@@ -318,6 +390,23 @@ function PhotoViewer({
             <span aria-hidden="true">›</span>
           </button>
         ) : null}
+        <div className="pointer-events-auto absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/95 to-transparent px-3 pb-5 pt-7">
+          <div ref={filmstripRef} className="photos-scrollbar relative flex items-center gap-1.5 overflow-x-auto overscroll-x-contain rounded-2xl py-2" aria-label="Photo thumbnails">
+            {photoItems.map((item, index) => (
+              <button
+                key={item.id}
+                ref={index === photoIndex ? selectedThumbnailRef : undefined}
+                type="button"
+                onClick={() => onSelectPhoto(index)}
+                aria-label={`View photo ${index + 1}`}
+                aria-current={index === photoIndex ? "true" : undefined}
+                className={`relative h-11 w-9 shrink-0 overflow-hidden rounded-md transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${index === photoIndex ? "ring-2 ring-white ring-offset-2 ring-offset-black opacity-100" : "opacity-45 hover:opacity-80"}`}
+              >
+                <Image src={item.src} alt="" fill sizes="36px" className="object-cover" />
+              </button>
+            ))}
+          </div>
+        </div>
       </motion.div>
     </div>
   );
@@ -340,11 +429,11 @@ function PhotoFrame({
   isClosing: boolean;
   onCloseComplete: () => void;
 }) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionPreference();
   const [imageSize, setImageSize] = useState<PhotoSize | null>(preview?.size ?? null);
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const availableWidth = Math.max(1, viewportSize.width - 12);
-  const availableHeight = Math.max(1, viewportSize.height - 92);
+  const availableHeight = Math.max(1, viewportSize.height - 158);
   const scale = imageSize ? Math.min(availableWidth / imageSize.width, availableHeight / imageSize.height, isImageLoaded ? 1 : Infinity) : 1;
   const width = imageSize ? imageSize.width * scale : availableWidth;
   const height = imageSize ? imageSize.height * scale : availableHeight;

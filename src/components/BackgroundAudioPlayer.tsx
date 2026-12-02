@@ -11,6 +11,9 @@ export function BackgroundAudioPlayer() {
   const selectedSpotifyTrackId = usePortfolioStore((state) => state.selectedSpotifyTrackId);
   const isSpotifyPaused = usePortfolioStore((state) => state.isSpotifyPaused);
   const portfolioVolume = usePortfolioStore((state) => state.portfolioVolume);
+  const playRequest = usePortfolioStore((state) => state.spotifyPlayRequest);
+  const seekRequest = usePortfolioStore((state) => state.spotifySeekRequest);
+  const updatePlayback = usePortfolioStore((state) => state.updateSpotifyPlayback);
   const activeTrack = getSpotifyTrackById(selectedSpotifyTrackId);
   const shouldPause = isSpotifyPaused || phoneApp === "phone" || interactionPhase !== "idle";
   const pauseIntentRef = useRef(shouldPause);
@@ -20,7 +23,15 @@ export function BackgroundAudioPlayer() {
     if (audioRef.current) {
       audioRef.current.volume = 0.2 * portfolioVolume;
     }
-  }, [portfolioVolume]);
+  }, [portfolioVolume, activeTrack.audioSrc]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio || !seekRequest || seekRequest.trackId !== selectedSpotifyTrackId) return;
+    if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+    audio.currentTime = Math.min(seekRequest.time, audio.duration);
+    updatePlayback({ currentTime: audio.currentTime, duration: audio.duration, playing: !audio.paused, trackId: selectedSpotifyTrackId });
+  }, [seekRequest, selectedSpotifyTrackId, updatePlayback]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -76,14 +87,25 @@ export function BackgroundAudioPlayer() {
       window.removeEventListener("pointerup", handleUserGesture);
       window.removeEventListener("keydown", handleUserGesture);
     };
-  }, [activeTrack.audioSrc, shouldPause]);
+  }, [activeTrack.audioSrc, shouldPause, playRequest]);
+
+  function publishPlayback(audio: HTMLAudioElement) {
+    updatePlayback({ currentTime: audio.currentTime, duration: audio.duration, playing: !audio.paused, trackId: selectedSpotifyTrackId });
+  }
 
   return (
     <audio
+      key={activeTrack.id}
       ref={audioRef}
       src={activeTrack.audioSrc}
       loop
-      preload="none"
+      preload="metadata"
+      onLoadedMetadata={(event) => publishPlayback(event.currentTarget)}
+      onDurationChange={(event) => publishPlayback(event.currentTarget)}
+      onTimeUpdate={(event) => publishPlayback(event.currentTarget)}
+      onPlay={(event) => publishPlayback(event.currentTarget)}
+      onPause={(event) => publishPlayback(event.currentTarget)}
+      onEmptied={() => updatePlayback({ currentTime: 0, duration: 0, playing: false, trackId: selectedSpotifyTrackId })}
       aria-hidden="true"
       className="hidden"
     />

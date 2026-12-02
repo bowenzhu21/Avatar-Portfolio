@@ -1,17 +1,18 @@
 "use client";
 
-import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { motion, useMotionValue, useSpring } from "framer-motion";
 import Image from "next/image";
 import { useEffect, useRef, type PointerEvent } from "react";
 import { avatarConfig } from "@/config/avatar";
 import { useAvatarSpeech } from "@/hooks/useAvatarSpeech";
 import { useGlassReflections } from "@/hooks/useGlassReflections";
+import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
 import { usePortfolioStore } from "@/store/usePortfolioStore";
 
 export function AvatarStage() {
   useGlassReflections();
   const { isSpeaking, audioLevel } = useAvatarSpeech();
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useReducedMotionPreference();
   const tiltEnabled = useRef(false);
   const tiltX = useMotionValue(0);
   const tiltY = useMotionValue(0);
@@ -24,8 +25,8 @@ export function AvatarStage() {
   useEffect(() => {
     const media = window.matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
     function syncTilt() {
-      tiltEnabled.current = media.matches;
-      if (!media.matches) {
+      tiltEnabled.current = media.matches && !reducedMotion;
+      if (!tiltEnabled.current) {
         tiltX.set(0);
         tiltY.set(0);
         rotateX.jump(0);
@@ -43,10 +44,10 @@ export function AvatarStage() {
       media.removeEventListener("change", syncTilt);
       window.removeEventListener("blur", settleTilt);
     };
-  }, [tiltX, tiltY, rotateX, rotateY]);
+  }, [tiltX, tiltY, rotateX, rotateY, reducedMotion]);
 
   function followPointer(event: PointerEvent<HTMLDivElement>) {
-    if (!tiltEnabled.current || event.pointerType !== "mouse") return;
+    if (reducedMotion || !tiltEnabled.current || event.pointerType !== "mouse") return;
     const bounds = event.currentTarget.getBoundingClientRect();
     const x = Math.max(-1, Math.min(1, ((event.clientX - bounds.left) / bounds.width - 0.5) * 2));
     const y = Math.max(-1, Math.min(1, ((event.clientY - bounds.top) / bounds.height - 0.5) * 2));

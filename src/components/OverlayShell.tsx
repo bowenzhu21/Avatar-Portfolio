@@ -1,7 +1,8 @@
 "use client";
 
+import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
 import { MotionConfig } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AmbientBackground } from "@/components/AmbientBackground";
 
 import { AvatarStage } from "@/components/AvatarStage";
@@ -18,6 +19,11 @@ interface OverlayShellProps {
 }
 
 export function OverlayShell({ children }: OverlayShellProps) {
+  const reducedMotion = useReducedMotionPreference();
+  useEffect(() => {
+    document.documentElement.dataset.reduceMotion = String(reducedMotion);
+    return () => { delete document.documentElement.dataset.reduceMotion; };
+  }, [reducedMotion]);
   const [assistantOpen, setAssistantOpen] = useState(false);
   function toggleAssistant() {
     if (assistantOpen) {
@@ -28,7 +34,7 @@ export function OverlayShell({ children }: OverlayShellProps) {
     setAssistantOpen((value) => !value);
   }
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={reducedMotion ? "always" : "user"}>
     <div className="relative min-h-screen overflow-hidden bg-[#f4ede5]">
       <BackgroundAudioPlayer />
       <AmbientBackground />

@@ -3,13 +3,10 @@
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import { useState } from "react";
+import { AppHeader } from "@/components/apps/AppNavigation";
+import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
 
-interface ProjectAppLink {
-  title: string;
-  href: string;
-  iconSrc: string;
-}
-
+interface ProjectAppLink { title: string; href: string; iconSrc: string }
 interface ProjectPreview {
   src: string;
   alt: string;
@@ -18,13 +15,7 @@ interface ProjectPreview {
   label?: string;
   aspectRatio?: number;
 }
-
-interface ProjectGalleryImage extends ProjectPreview {
-  id: number;
-  caption?: string;
-  href?: string;
-}
-
+interface ProjectGalleryImage extends ProjectPreview { id: number; caption?: string; href?: string }
 interface ProjectAppShellProps {
   title: string;
   backgroundImageSrc: string;
@@ -37,461 +28,82 @@ interface ProjectAppShellProps {
   primaryAction?: Pick<ProjectAppLink, "title" | "href">;
   shellTone?: "dark" | "light";
 }
-
-const projectTabs = [
-  { id: "overview", label: "Overview", iconSrc: "/appicons/home.webp" },
-  { id: "highlights", label: "Highlights", iconSrc: "/appicons/highlights.png" },
-  { id: "gallery", label: "Gallery", iconSrc: "/appicons/gallery.png" },
-  { id: "links", label: "Links", iconSrc: "/appicons/links.png" },
+const tabs = [
+  { id: "overview", label: "Overview", path: "m3 10 9-7 9 7v10H3V10Zm6 10v-7h6v7" },
+  { id: "highlights", label: "Highlights", path: "m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" },
+  { id: "gallery", label: "Gallery", path: "M3 4h18v16H3V4Zm0 12 5-5 4 4 3-3 6 6M16 8h.01" },
+  { id: "links", label: "Links", path: "m10 13 4-4m-6 7-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 1 1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0" },
 ] as const;
+type Tab = (typeof tabs)[number]["id"];
 
-type ProjectTabId = (typeof projectTabs)[number]["id"];
-
-const liquidGlassStyle = {
-  backgroundImage:
-    "linear-gradient(180deg,rgba(255,255,255,0.14),rgba(255,255,255,0.05)), linear-gradient(135deg,rgba(8,12,20,0.34),rgba(8,12,20,0.14))",
-} as const;
-
-export function ProjectAppShell({
-  title,
-  backgroundImageSrc,
-  backgroundOverlayClassName,
-  summary,
-  bullets,
-  preview,
-  galleryImages,
-  links,
-  primaryAction,
-  shellTone = "dark",
-}: ProjectAppShellProps) {
-  const [activeTab, setActiveTab] = useState<ProjectTabId>("overview");
-  const resolvedGalleryImages = galleryImages?.length
-    ? galleryImages
-    : [{ id: 1, ...preview }];
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
-  const isLightTone = shellTone === "light";
-
-  const activeGalleryImage =
-    resolvedGalleryImages[activeImageIndex] ?? resolvedGalleryImages[0];
-
-  function showPreviousImage() {
-    setActiveImageIndex((current) =>
-      current > 0 ? current - 1 : resolvedGalleryImages.length - 1,
-    );
-  }
-
-  function showNextImage() {
-    setActiveImageIndex((current) =>
-      current < resolvedGalleryImages.length - 1 ? current + 1 : 0,
-    );
-  }
+export function ProjectAppShell({ title, backgroundImageSrc, summary, bullets, preview, galleryImages, links, primaryAction, shellTone = "dark" }: ProjectAppShellProps) {
+  const [activeTab, setActiveTab] = useState<Tab>("overview");
+  const [imageIndex, setImageIndex] = useState(0);
+  const reducedMotion = useReducedMotionPreference();
+  const images: ProjectGalleryImage[] = galleryImages?.length ? galleryImages : [{ id: 1, ...preview }];
+  const activeImage = images[imageIndex] ?? images[0];
+  const demo = primaryAction ?? links.find((link) => /demo/i.test(link.title));
+  const source = links.find((link) => /^https:\/\/github\.com\//i.test(link.href));
+  const primary = demo ?? source ?? links[0];
 
   return (
-    <div
-      className={`relative flex h-full min-h-0 flex-col overflow-hidden rounded-[2.45rem] ${
-        isLightTone ? "text-[#121416]" : "text-white"
-      }`}
-      style={{
-        backgroundImage: `url("${backgroundImageSrc}")`,
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-      }}
-    >
-      {backgroundOverlayClassName ? (
-        <div className={`pointer-events-none absolute inset-0 ${backgroundOverlayClassName}`} />
-      ) : null}
-
-      <div className="relative z-10 flex min-h-0 flex-1 flex-col">
-        <header
-          className={`border-b px-5 pb-5 pt-5 ${
-            isLightTone ? "glass-surface-light bg-white/[0.16]" : "glass-surface bg-black/10"
-          }`}
-        >
-          <h1
-            className={`text-[2.25rem] font-semibold tracking-[-0.07em] ${
-              isLightTone ? "text-[#101214]" : "text-white"
-            }`}
-          >
-            {title}
-          </h1>
-        </header>
-
-        <div className="min-h-0 flex-1 overflow-hidden">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, x: 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -16 }}
-              transition={{ duration: 0.22, ease: "easeOut" }}
-              className="h-full overflow-y-auto px-5 pb-28 pt-5"
-            >
-              {activeTab === "overview" ? (
-                <OverviewPage
-                  summary={summary}
-                  title={title}
-                  preview={preview}
-                  shellTone={shellTone}
-                  primaryAction={primaryAction}
-                />
-              ) : activeTab === "highlights" ? (
-                <HighlightsPage bullets={bullets} shellTone={shellTone} />
-              ) : activeTab === "gallery" ? (
-                <GalleryPage
-                  title={title}
-                  activeImage={activeGalleryImage}
-                  activeImageIndex={activeImageIndex}
-                  images={resolvedGalleryImages}
-                  onSelectImage={setActiveImageIndex}
-                  onPrevious={showPreviousImage}
-                  onNext={showNextImage}
-                />
-              ) : (
-                <LinksPage links={links} />
-              )}
-            </motion.div>
-          </AnimatePresence>
-        </div>
-
-        <nav
-          className={`absolute inset-x-7 bottom-5 z-20 overflow-hidden rounded-[1.7rem] border ${isLightTone ? "glass-surface-light bg-white/40" : "glass-surface-strong bg-black/[0.16]"}`}
-        >
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/72 to-transparent" />
-          <div className="absolute left-6 top-0 h-[55%] w-[34%] rounded-full bg-white/[0.12] blur-2xl" />
-          <div className="absolute right-10 top-[18%] h-[38%] w-[22%] rounded-full bg-white/[0.05] blur-xl" />
-          <div className="absolute inset-0 bg-white/[0.008]" />
-          <div className="relative grid grid-cols-4 gap-1 px-3 py-1.5">
-            {projectTabs.map((tab) => {
-              const active = tab.id === activeTab;
-
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`mx-auto w-[3.15rem] rounded-[1.1rem] px-1 py-1.5 text-center transition ${
-                    isLightTone
-                      ? active ? "bg-black/[0.08]" : "hover:bg-black/5"
-                      : active ? "bg-white/[0.16]" : "hover:bg-white/10"
-                  }`}
-                  aria-pressed={active}
-                  aria-label={tab.label}
-                >
-                  <div className="relative mx-auto h-6 w-6">
-                    <Image
-                      src={tab.iconSrc}
-                      alt={`${tab.label} icon`}
-                      fill
-                      sizes="24px"
-                      className={`object-contain brightness-0 transition ${isLightTone ? "" : "invert"} ${active ? "scale-105 opacity-100" : "opacity-70"}`}
-                    />
+    <div className={`project-app ${shellTone === "light" ? "project-app-light" : ""}`}>
+      <div className="project-tint" style={{ backgroundImage: `url("${backgroundImageSrc}")` }} aria-hidden="true" />
+      <AppHeader title={title} />
+      <div className="relative min-h-0 flex-1 overflow-hidden">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={activeTab} initial={{ opacity: 0, y: reducedMotion ? 0 : 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: reducedMotion ? 0 : 0.16 }} className="app-scroll h-full overflow-y-auto px-5 pb-7 pt-5">
+            {activeTab === "overview" ? (
+              <div className="space-y-6">
+                <div className="flex items-center gap-4">
+                  <div className="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-[18px] border border-[color:var(--project-line)] shadow-lg">
+                    <Image src={backgroundImageSrc} alt="" fill sizes="72px" className="object-cover" />
                   </div>
-                </button>
-              );
-            })}
-          </div>
-        </nav>
-      </div>
-    </div>
-  );
-}
-
-function OverviewPage({
-  summary,
-  title,
-  preview,
-  shellTone,
-  primaryAction,
-}: {
-  summary: string;
-  title: string;
-  preview: ProjectPreview;
-  shellTone: "dark" | "light";
-  primaryAction?: Pick<ProjectAppLink, "title" | "href">;
-}) {
-  const isLightTone = shellTone === "light";
-
-  return (
-    <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-[2rem] border border-white/10 shadow-[0_24px_60px_rgba(0,0,0,0.28)]">
-        <div className="relative bg-black/15" style={{ aspectRatio: preview.aspectRatio ?? 1.08 }}>
-          <Image
-            src={preview.src}
-            alt={preview.alt}
-            fill
-            sizes="(max-width: 768px) 92vw, 360px"
-            className={`${preview.fit === "cover" ? "object-cover" : "object-contain"} ${
-              preview.paddingClassName ?? ""
-            }`}
-            priority
-          />
-        </div>
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.02),rgba(0,0,0,0.08)_36%,rgba(0,0,0,0.58)_100%)]" />
-        <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-4">
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.26em] text-white/56">
-              {preview.label ?? "Preview"}
-            </p>
-            <p className="mt-2 text-sm font-medium text-white">{title}</p>
-          </div>
-          <span className="text-[10px] uppercase tracking-[0.24em] text-white/42">01</span>
-        </div>
-      </div>
-
-      <div
-        className={`border-l pl-4 ${
-          isLightTone ? "border-black/18" : "border-white/22"
-        }`}
-      >
-        <p
-          className={`text-[0.88rem] leading-7 ${
-            isLightTone ? "text-black/82" : "text-white/84"
-          }`}
-        >
-          {summary}
-        </p>
-      </div>
-
-      {primaryAction ? (
-        <a
-          href={primaryAction.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`flex min-h-11 items-center justify-between gap-4 rounded-full border px-5 py-3 text-[0.82rem] font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 ${
-            isLightTone
-              ? "border-black/15 bg-black/90 text-white hover:bg-black"
-              : "glass-surface bg-white/10 text-white hover:bg-white/20"
-          }`}
-        >
-          <span>{primaryAction.title}</span>
-          <span aria-hidden="true">↗</span>
-        </a>
-      ) : null}
-    </div>
-  );
-}
-
-function HighlightsPage({
-  bullets,
-  shellTone,
-}: {
-  bullets: string[];
-  shellTone: "dark" | "light";
-}) {
-  const isLightTone = shellTone === "light";
-
-  return (
-    <div className="space-y-6">
-      <ol className="space-y-0">
-        {bullets.map((bullet, index) => {
-          const isLast = index === bullets.length - 1;
-
-          return (
-            <li key={bullet} className={`relative pl-12 ${isLast ? "" : "pb-8"}`}>
-              {!isLast ? (
-                <span
-                  className={`absolute left-[0.96rem] top-9 bottom-0 w-px ${
-                    isLightTone ? "bg-black/14" : "bg-white/12"
-                  }`}
-                />
-              ) : null}
-              <span
-                className={`absolute left-0 top-0 flex h-8 w-8 items-center justify-center rounded-full border text-[11px] font-semibold ${
-                  isLightTone
-                    ? "glass-surface-light bg-white/[0.12] text-black/82"
-                    : "glass-surface bg-white/[0.06] text-white/84"
-                }`}
-              >
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <p
-                className={`pt-1 text-[0.82rem] leading-6 ${
-                  isLightTone ? "text-black/82" : "text-white/84"
-                }`}
-              >
-                {bullet}
-              </p>
-            </li>
-          );
-        })}
-      </ol>
-    </div>
-  );
-}
-
-function GalleryPage({
-  title,
-  activeImage,
-  activeImageIndex,
-  images,
-  onSelectImage,
-  onPrevious,
-  onNext,
-}: {
-  title: string;
-  activeImage: ProjectGalleryImage;
-  activeImageIndex: number;
-  images: ProjectGalleryImage[];
-  onSelectImage: (index: number) => void;
-  onPrevious: () => void;
-  onNext: () => void;
-}) {
-  return (
-    <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-[2rem] border border-white/10 shadow-[0_24px_60px_rgba(0,0,0,0.28)]">
-        <div className="relative bg-black/15" style={{ aspectRatio: activeImage.aspectRatio ?? 1.08 }}>
-          <Image
-            src={activeImage.src}
-            alt={activeImage.alt}
-            fill
-            sizes="(max-width: 768px) 92vw, 360px"
-            className={`${activeImage.fit === "cover" ? "object-cover" : "object-contain"} ${
-              activeImage.paddingClassName ?? ""
-            }`}
-            priority
-          />
-        </div>
-        {!activeImage.caption ? (
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.02),rgba(0,0,0,0.1)_36%,rgba(0,0,0,0.34)_100%)]" />
-        ) : null}
-
-        {images.length > 1 ? (
-          <>
-            <button
-              type="button"
-              onClick={onPrevious}
-              className="glass-surface absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border bg-black/20 text-[1.35rem] text-white/86"
-              aria-label={`Previous ${title} image`}
-            >
-              ‹
-            </button>
-
-            <button
-              type="button"
-              onClick={onNext}
-              className="glass-surface absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border bg-black/20 text-[1.35rem] text-white/86"
-              aria-label={`Next ${title} image`}
-            >
-              ›
-            </button>
-          </>
-        ) : null}
-
-        <div className="glass-surface absolute bottom-4 right-4 rounded-full border bg-black/[0.16] px-3 py-1 text-[10px] uppercase tracking-[0.22em] text-white/[0.72]">
-          {activeImageIndex + 1}/{images.length}
-        </div>
-      </div>
-
-      {activeImage.caption || activeImage.href ? (
-        <div className="space-y-4">
-          {activeImage.label ? (
-            <p className="text-[10px] uppercase tracking-[0.2em] text-white/60">{activeImage.label}</p>
-          ) : null}
-          {activeImage.caption ? (
-            <p className="text-[0.82rem] leading-6 text-white/84">{activeImage.caption}</p>
-          ) : null}
-          {activeImage.href ? (
-            <a
-              href={activeImage.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="glass-surface flex min-h-11 items-center justify-between gap-4 rounded-full border bg-white/10 px-5 py-3 text-[0.82rem] font-medium text-white transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
-            >
-              <span>Open interactive report</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-          ) : null}
-        </div>
-      ) : null}
-
-      {images.length > 1 ? (
-        <div className="flex gap-2 overflow-x-auto pb-1">
-        {images.map((image, index) => {
-          const active = index === activeImageIndex;
-
-          return (
-            <button
-              key={image.id}
-              type="button"
-              onClick={() => onSelectImage(index)}
-              className={`relative shrink-0 overflow-hidden rounded-[1rem] border transition ${
-                active
-                  ? "border-white/38 opacity-100"
-                  : "border-white/10 opacity-66 hover:opacity-90"
-              }`}
-              aria-label={`Show ${title} image ${image.id}`}
-            >
-              <div className="relative h-[4.75rem] w-[4.75rem] bg-black/12">
-                <Image
-                  src={image.src}
-                  alt={image.alt}
-                  fill
-                  sizes="76px"
-                  className={`${image.fit === "cover" ? "object-cover" : "object-contain"} ${
-                    image.paddingClassName ?? ""
-                  }`}
-                />
+                  <div className="min-w-0">
+                    <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.045em]">{title}</h1>
+                    <p className="mt-1 text-xs leading-5 opacity-60">{preview.label ?? "Independent project"}</p>
+                    {primary ? <div className="mt-3 flex flex-wrap items-center gap-3">
+                      <a className="project-primary" href={primary.href} target="_blank" rel="noopener noreferrer">{demo ? "Open demo" : /^https:\/\/github\.com\//i.test(primary.href) ? "View code" : primary.title}<span aria-hidden="true">↗</span></a>
+                      {demo && source ? <a className="text-xs font-medium opacity-70 transition hover:opacity-100" href={source.href} target="_blank" rel="noopener noreferrer">GitHub ↗</a> : null}
+                    </div> : null}
+                  </div>
+                </div>
+                <figure>
+                  <Preview image={preview} />
+                  <figcaption className="mt-2 text-[11px] opacity-50">{preview.label ?? "Project preview"}</figcaption>
+                </figure>
+                <section className="project-section"><h2>About this project</h2><p className="text-[13px] leading-[1.8] opacity-80">{summary}</p></section>
+                {bullets.length ? <button type="button" onClick={() => setActiveTab("highlights")} className="project-more"><span>Explore the details</span><span aria-hidden="true">→</span></button> : null}
               </div>
-            </button>
-          );
-        })}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-function LinksPage({ links }: { links: ProjectAppLink[] }) {
-  return (
-    <div className="space-y-6">
-      {links.length ? (
-        <div className="border-y border-white/10">
-          {links.map((link) => (
-            <ActionRow
-              key={`${link.title}-${link.href}`}
-              title={link.title}
-              href={link.href}
-              iconSrc={link.iconSrc}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="glass-surface rounded-[1.4rem] border bg-black/[0.12] px-4 py-5 text-center">
-          <p className="text-[0.82rem] font-medium text-white/72">Links coming soon.</p>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function ActionRow({
-  title,
-  href,
-  iconSrc,
-}: ProjectAppLink) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      className="flex items-center justify-between gap-4 px-1 py-4 transition hover:bg-white/[0.04]"
-    >
-      <div className="flex items-center gap-3">
-        <div
-          className="relative h-10 w-10 overflow-hidden rounded-[0.85rem] border border-white/10 backdrop-blur-[18px]"
-          style={liquidGlassStyle}
-        >
-          <Image
-            src={iconSrc}
-            alt={`${title} icon`}
-            fill
-            sizes="40px"
-            className="object-contain p-2 brightness-0 invert"
-          />
-        </div>
-        <span className="text-[0.9rem] font-medium text-white">{title}</span>
+            ) : activeTab === "highlights" ? (
+              <section className="project-section"><h1 className="!text-[22px] !mb-5">Behind the build</h1><ul className="divide-y divide-[color:var(--project-line)]">{bullets.map((bullet, index) => <li key={bullet} className="flex gap-4 py-5 first:pt-0"><span className="pt-0.5 text-[11px] font-medium tabular-nums opacity-35">{String(index + 1).padStart(2, "0")}</span><p className="text-[13px] leading-[1.85] opacity-85">{bullet}</p></li>)}</ul></section>
+            ) : activeTab === "gallery" ? (
+              <section className="space-y-4">
+                <div className="flex items-center justify-between"><h1 className="text-[22px] font-semibold tracking-tight">A closer look</h1><span className="text-xs tabular-nums opacity-50">{imageIndex + 1} / {images.length}</span></div>
+                <Preview image={activeImage} />
+                {activeImage.caption ? <p className="text-[13px] leading-6 opacity-75">{activeImage.caption}</p> : null}
+                {images.length > 1 ? <div className="flex items-center gap-2">
+                  <button type="button" className="project-image-arrow" aria-label="Previous image" onClick={() => setImageIndex((value) => (value - 1 + images.length) % images.length)}>‹</button>
+                  <div className="flex flex-1 gap-2 overflow-x-auto py-1">{images.map((item, index) => <button type="button" key={item.id} onClick={() => setImageIndex(index)} aria-label={`Show ${title} image ${index + 1}`} aria-pressed={index === imageIndex} className={`relative h-14 w-16 shrink-0 overflow-hidden rounded-lg border-2 transition ${index === imageIndex ? "border-blue-400 opacity-100" : "border-transparent opacity-50 hover:opacity-80"}`}><Image src={item.src} alt="" fill sizes="64px" className="object-cover" /></button>)}</div>
+                  <button type="button" className="project-image-arrow" aria-label="Next image" onClick={() => setImageIndex((value) => (value + 1) % images.length)}>›</button>
+                </div> : null}
+                {activeImage.href ? <a className="project-more" href={activeImage.href} target="_blank" rel="noopener noreferrer">Open interactive demo <span aria-hidden="true">↗</span></a> : null}
+              </section>
+            ) : (
+              <section className="project-section"><h1 className="!text-[22px] !mb-5">Explore further</h1><div className="overflow-hidden rounded-2xl border border-[color:var(--project-line)] bg-white/5">{links.map((link) => <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className="flex min-h-16 items-center gap-3 border-b border-[color:var(--project-line)] px-4 py-3 transition last:border-0 hover:bg-white/10"><span className="relative h-5 w-5 shrink-0"><Image src={link.iconSrc} alt="" fill sizes="20px" className={`object-contain brightness-0 ${shellTone === "dark" ? "invert" : ""}`} /></span><span className="flex-1 text-[13px] font-medium">{link.title}</span><span aria-hidden="true" className="opacity-40">↗</span></a>)}</div></section>
+            )}
+          </motion.div>
+        </AnimatePresence>
       </div>
-      <span className="text-[1.1rem] text-white/34">›</span>
-    </a>
+      <nav aria-label={`${title} sections`} className="project-tabbar">
+        {tabs.map((tab) => <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id)} aria-pressed={activeTab === tab.id} className="project-tab">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" aria-hidden="true"><path d={tab.path} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg><span>{tab.label}</span>
+        </button>)}
+      </nav>
+    </div>
   );
+}
+
+function Preview({ image }: { image: ProjectPreview }) {
+  return <div className="relative overflow-hidden rounded-2xl border border-[color:var(--project-line)] bg-black/10" style={{ aspectRatio: image.aspectRatio ?? 1.25 }}><Image src={image.src} alt={image.alt} fill sizes="(max-width: 768px) 88vw, 340px" className={`${image.fit === "cover" ? "object-cover" : "object-contain"} ${image.paddingClassName ?? ""}`} /></div>;
 }
