@@ -111,7 +111,7 @@ const entityIconMap: Partial<Record<string, string>> = {
   gymbro: "/icons/gymbro.png",
   stripe: "/icons/stripe.svg",
   heygen: "/icons/heygen.jpeg",
-  stealth: "/icons/stealth.jpeg",
+  stealth: "/icons/stealth-hq.png",
   momenta: "/icons/momenta.jpeg",
   "jma-consulting": "/icons/jma.jpeg",
   photos: "/icons/photos.png",
@@ -806,7 +806,7 @@ function HomeScreen({
 
           <AppIcon target="experience" label="Experience" tint="from-zinc-700 to-zinc-900" folder onClick={() => onOpenApp("experience")}>
             {experienceFolderItems.map((item) => (
-              <MiniFolderTile key={item.id} iconSrc={getEntityIconSrc(item.id)} label={item.title}>
+              <MiniFolderTile key={item.id} iconSrc={getEntityIconSrc(item.id)} label={item.title} blackBackground={item.id === "stealth"}>
                 {item.title.slice(0, 1)}
               </MiniFolderTile>
             ))}
@@ -949,13 +949,15 @@ function MiniFolderTile({
   children,
   iconSrc,
   label,
+  blackBackground = false,
 }: {
   children: React.ReactNode;
   iconSrc?: string;
   label?: string;
+  blackBackground?: boolean;
 }) {
   return (
-    <div className="relative flex items-center justify-center overflow-hidden rounded-[0.5rem] bg-white/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)]">
+    <div className={`relative flex items-center justify-center overflow-hidden rounded-[0.5rem] ${blackBackground ? "bg-black shadow-none" : "bg-white/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)]"}`}>
       {iconSrc ? (
         <Image src={iconSrc} alt={label ?? "Folder item"} fill className="object-cover" sizes="20px" />
       ) : (
@@ -1048,7 +1050,7 @@ function FolderGrid({
           {slots.map((item, index) =>
             item ? (
               <PhoneIconButton key={item.id} data-phone-target={item.id} type="button" onClick={() => onOpen(item)} className="min-w-0 rounded-xl text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
-                <div data-phone-icon className="relative mx-auto h-[min(68px,17vw)] w-[min(68px,17vw)] overflow-hidden rounded-[1.15rem] bg-white shadow-[0_8px_18px_rgba(0,0,0,0.14)]">
+                <div data-phone-icon className={`relative mx-auto h-[min(68px,17vw)] w-[min(68px,17vw)] overflow-hidden rounded-[1.15rem] ${item.id === "stealth" ? "bg-black" : "bg-white"} shadow-[0_8px_18px_rgba(0,0,0,0.14)]`}>
                   {getIconSrc(item.id) ? (
                     <Image
                       src={getIconSrc(item.id)!}

@@ -116,7 +116,7 @@ function OverviewPage({
             : "bg-[linear-gradient(180deg,rgba(255,255,255,0.16),rgba(255,255,255,0.06))]"
         }`} />
         <div className="relative flex min-h-[18rem] flex-col justify-between p-5">
-          <div className="relative h-16 w-16 overflow-hidden rounded-[1.25rem] border border-white/50 shadow-[0_14px_28px_rgba(25,30,48,0.14)]">
+          <div className={`relative h-16 w-16 overflow-hidden rounded-[1.25rem] ${screenId === "stealth" ? "bg-black" : "border border-white/50"} shadow-[0_14px_28px_rgba(25,30,48,0.14)]`}>
             <Image
               src={screen.iconSrc}
               alt={screen.title}
