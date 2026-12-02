@@ -468,18 +468,18 @@ export const portfolioEntities: PortfolioEntity[] = [
     title: "Stripe",
     type: "experience",
     route: "/experience/stripe",
-    aliases: ["stripe", "stripe radar", "radar", "incoming internship", "next internship"],
-    shortSummary: "Incoming at Stripe. Radar · AI/ML Infrastructure.",
+    aliases: ["stripe", "incoming internship", "next internship"],
+    shortSummary: "Incoming Software Engineering Intern at Stripe.",
     technicalSummary:
-      "Incoming Software Engineering Intern on Radar, with an AI/ML Infrastructure focus. January–May 2027 in San Francisco. The internship has not started; project details and outcomes are not available yet.",
+      "Incoming Software Engineering Intern at Stripe. January–May 2027 in San Francisco. The internship has not started; project details and outcomes are not available yet.",
     recruiterSummary:
-      "Upcoming Software Engineering internship at Stripe, January–May 2027. Team: Radar — AI/ML Infrastructure.",
-    tags: ["Incoming", "Radar", "AI/ML Infrastructure"],
+      "Upcoming Software Engineering internship at Stripe, January–May 2027 in San Francisco.",
+    tags: ["Incoming", "Software Engineering"],
     sections: [
       {
         id: "overview",
         title: "Next",
-        summary: `${stripeExperience.role}. ${stripeExperience.date}. ${stripeExperience.location}. ${stripeExperience.summary}`,
+        summary: `${stripeExperience.role}. ${stripeExperience.date}. ${stripeExperience.location}.`,
       },
     ],
     relatedItems: ["heygen", "resume"],

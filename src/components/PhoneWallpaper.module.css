@@ -1,0 +1,41 @@
+.wallpaper {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.2)), url("/iphone_bg.jpeg");
+  background-size: cover;
+  background-position: center;
+  transform: translate(-0.35%, -0.4%) scale(1.045);
+  animation: wallpaperDrift 22s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+
+.wallpaper[data-wallpaper-motion="running"] .image {
+  animation-play-state: running;
+  will-change: transform;
+}
+
+.wallpaper[data-wallpaper-motion="reduced"] .image {
+  animation: none;
+  transform: scale(1.045);
+}
+
+@keyframes wallpaperDrift {
+  from { transform: translate(-0.35%, -0.4%) scale(1.045); }
+  to { transform: translate(0.35%, 0.4%) scale(1.045); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image {
+    animation: none;
+    transform: scale(1.045);
+    will-change: auto;
+  }
+}

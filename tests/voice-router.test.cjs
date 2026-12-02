@@ -74,12 +74,24 @@ test("Stripe assistant context distinguishes incoming work from completed achiev
   assert.equal(stripe.your_role, "Incoming Software Engineering Intern");
   assert.match(stripe.full_summary, /January to May 2027/);
   assert.match(stripe.full_summary, /San Francisco/);
-  assert.match(stripe.full_summary, /Radar AI\/ML Infrastructure/);
+  assert.match(stripe.full_summary, /team.*not.*confirmed/i);
+  assert.doesNotMatch(JSON.stringify(stripe), /Radar|AI\/ML Infrastructure/i);
   assert.deepEqual(stripe.wins, []);
   assert.deepEqual(stripe.skills_gained, []);
   assert.match(knowledge.experienceDirectory.find((entry) => entry.id === "stripe").oneLiner, /incoming/);
   assert.equal(buildGroundedVoiceFallback({ ...args, deterministicFallback: "Unknown" }),
     "Stripe is an incoming role, scheduled for January to May 2027. I haven’t started yet, so I don’t have completed work or results from it to share.");
+});
+
+test("Stripe team questions acknowledge the placement is not confirmed", () => {
+  const args = {
+    transcript: "Which team at Stripe?",
+    routedEntity: null,
+    activeEntityId: "stripe",
+    activeRoute: "/experience/stripe",
+    deterministicFallback: "Unknown",
+  };
+  assert.equal(buildGroundedVoiceFallback(args), "My team at Stripe has not been confirmed yet.");
 });
 
 for (const id of ["modelgate", "flightdeck", "clearinghouse"]) {

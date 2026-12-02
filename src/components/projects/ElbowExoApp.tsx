@@ -18,6 +18,7 @@ export function ElbowExoApp() {
         src: "/elbowexo/img1.PNG",
         alt: "Elbow Exo preview 1",
         fit: "contain",
+        aspectRatio: 1179 / 2556,
         label: "Prototype",
       }}
       galleryImages={[
@@ -26,12 +27,14 @@ export function ElbowExoApp() {
           src: "/elbowexo/img1.PNG",
           alt: "Elbow Exo preview 1",
           fit: "contain",
+          aspectRatio: 1179 / 2556,
         },
         {
           id: 2,
           src: "/elbowexo/img2.PNG",
           alt: "Elbow Exo preview 2",
           fit: "contain",
+          aspectRatio: 1179 / 2556,
         },
       ]}
       links={[

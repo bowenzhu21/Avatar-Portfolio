@@ -12,7 +12,7 @@
       "No made-up metrics",
       "No UI narration unless asked"
     ],
-    "short_intro": "I’m Bowen. I study Systems Design Engineering at Waterloo, and I’m an incoming Software Engineering Intern at Stripe on Radar AI/ML Infrastructure, starting January 2027. Ask me about my projects, experience, school, or interests like fitness and nutrition."
+    "short_intro": "I’m Bowen. I study Systems Design Engineering at Waterloo, and I’m an incoming Software Engineering Intern at Stripe, starting January 2027. Ask me about my projects, experience, school, or interests like fitness and nutrition."
   },
   "global_rules": {
     "allowed_sources_only": true,
@@ -1129,12 +1129,12 @@
   "experience": {
     "stripe": {
       "title": "Stripe",
-      "one_liner": "I’m an incoming Software Engineering Intern at Stripe, joining Radar AI/ML Infrastructure in San Francisco from January to May 2027.",
-      "full_summary": "My incoming Stripe internship is scheduled for January to May 2027 in San Francisco, on Radar AI/ML Infrastructure. This is an upcoming role; I have no completed Stripe work, results, or specific implementation details to share yet.",
+      "one_liner": "I’m an incoming Software Engineering Intern at Stripe in San Francisco from January to May 2027.",
+      "full_summary": "My incoming Stripe internship is scheduled for January to May 2027 in San Francisco. My team assignment has not been confirmed yet. This is an upcoming role; I have no completed Stripe work, results, or specific implementation details to share yet.",
       "company_or_program": "Stripe",
       "your_role": "Incoming Software Engineering Intern",
       "scope": [
-        "Upcoming team: Radar - AI/ML Infrastructure.",
+        "Team assignment has not been confirmed yet.",
         "Scheduled internship: January to May 2027, San Francisco, CA."
       ],
       "wins": [],
@@ -1148,7 +1148,7 @@
             "stripe internship",
             "incoming stripe"
           ],
-          "answer": "I’m an incoming Software Engineering Intern at Stripe, joining Radar AI/ML Infrastructure in San Francisco from January to May 2027."
+          "answer": "I’m an incoming Software Engineering Intern at Stripe in San Francisco from January to May 2027."
         },
         {
           "question_patterns": [
@@ -1163,11 +1163,9 @@
           "question_patterns": [
             "which team at stripe",
             "what team at stripe",
-            "what will you work on at stripe",
-            "tell me about radar",
-            "stripe radar"
+            "what will you work on at stripe"
           ],
-          "answer": "I’m joining Radar - AI/ML Infrastructure as an incoming Software Engineering Intern. I don’t have more specific project details to share yet."
+          "answer": "My team at Stripe has not been confirmed yet."
         },
         {
           "question_patterns": [
@@ -1393,7 +1391,7 @@
   },
   "resume": {
     "headline": "Software engineer focused on AI and ML infrastructure, agent systems, and reliability.",
-    "short_summary": "I study Systems Design Engineering at Waterloo and am an incoming Software Engineering Intern at Stripe on Radar AI/ML Infrastructure, January to May 2027. My resume includes HeyGen, Momenta, and JMA Consulting, plus contributions to NVIDIA’s NemoClaw and Genesis, HeyGen’s persistent agent harness work.",
+    "short_summary": "I study Systems Design Engineering at Waterloo and am an incoming Software Engineering Intern at Stripe, January to May 2027. My resume includes HeyGen, Momenta, and JMA Consulting, plus contributions to NVIDIA’s NemoClaw and Genesis, HeyGen’s persistent agent harness work.",
     "education": [
       "University of Waterloo",
       "BASc, Systems Design Engineering (Co-op)",
@@ -1446,7 +1444,7 @@
           "what do you focus on",
           "how would you describe your background"
         ],
-        "answer": "I study Systems Design Engineering at Waterloo and am incoming at Stripe on Radar AI/ML Infrastructure for January to May 2027. My resume includes HeyGen, Momenta, and JMA Consulting, plus NVIDIA NemoClaw contributions and Genesis, HeyGen’s persistent agent harness work."
+        "answer": "I study Systems Design Engineering at Waterloo and am incoming at Stripe for January to May 2027. My resume includes HeyGen, Momenta, and JMA Consulting, plus NVIDIA NemoClaw contributions and Genesis, HeyGen’s persistent agent harness work."
       },
       {
         "question_patterns": [
@@ -1665,7 +1663,7 @@
           "what are you doing next",
           "what is your upcoming internship"
         ],
-        "answer": "I’m joining Stripe as an incoming Software Engineering Intern on Radar AI/ML Infrastructure, in San Francisco from January to May 2027."
+        "answer": "I’m joining Stripe as an incoming Software Engineering Intern, in San Francisco from January to May 2027."
       },
       {
         "question_patterns": [
@@ -1729,7 +1727,7 @@
           "what internships have you done",
           "tell me about your experience"
         ],
-        "answer": "I’m incoming at Stripe on Radar AI/ML Infrastructure for January to May 2027. My past experience includes HeyGen, Stealth, Momenta, and JMA Consulting, across AI, backend, streaming, and software-hardware systems."
+        "answer": "I’m incoming at Stripe for January to May 2027. My past experience includes HeyGen, Stealth, Momenta, and JMA Consulting, across AI, backend, streaming, and software-hardware systems."
       },
       {
         "question_patterns": [

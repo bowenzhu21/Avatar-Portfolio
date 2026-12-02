@@ -1,6 +1,6 @@
 export const metadata = {
   title: "Stripe",
-  description: "Incoming Software Engineering Intern at Stripe. Radar · AI/ML Infrastructure. January–May 2027, San Francisco.",
+  description: "Incoming Software Engineering Intern at Stripe. January–May 2027, San Francisco.",
 };
 
 export default function StripePage() {

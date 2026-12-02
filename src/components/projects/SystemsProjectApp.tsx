@@ -82,7 +82,7 @@ export function SystemsProjectApp({ projectId }: { projectId: SystemsProjectId }
         alt: project.demoAlt,
         fit: "contain",
         label: project.category,
-        aspectRatio: 1.6,
+        aspectRatio: 1512 / 771,
       }}
       primaryAction={{ title: project.action, href: demoUrl }}
       galleryImages={[
@@ -91,7 +91,7 @@ export function SystemsProjectApp({ projectId }: { projectId: SystemsProjectId }
           src: `/projects/${projectId}/demo.jpg`,
           alt: project.demoAlt,
           fit: "contain",
-          aspectRatio: 1.6,
+          aspectRatio: 1512 / 771,
           label: "From the working demo",
           caption: project.demoCaption,
           href: demoUrl,

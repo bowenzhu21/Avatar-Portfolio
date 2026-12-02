@@ -161,9 +161,8 @@ textarea {
 .app-back:hover { opacity: 1; }
 .app-header-trailing { justify-self: end; opacity: .7; }
 .app-scroll { overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgb(127 127 127 / .25) transparent; }
-.project-app, .experience-app, .education-app { position: relative; display: flex; flex: 1; height: 100%; min-height: 0; flex-direction: column; overflow: hidden; border-radius: 2.35rem; }
-.project-app { --project-line: rgb(255 255 255 / .12); color: #f5f6fa; background: #11151d; }
-.project-tint { position: absolute; inset: 0; background-size: cover; background-position: center; filter: blur(50px); opacity: .15; pointer-events: none; }
+.project-app, .experience-app { position: relative; display: flex; flex: 1; height: 100%; min-height: 0; flex-direction: column; overflow: hidden; border-radius: 2.35rem; }
+.project-app { --project-line: rgb(255 255 255 / .12); color: #f5f6fa; background: var(--project-ink, #11151d); }
 .project-app-light { --project-line: rgb(0 0 0 / .1); color: #222632; background: #f4f4f5; }
 .project-app-light .app-header { border-color: rgb(0 0 0 / .07); }
 .project-primary { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 32px; padding: 6px 14px; border-radius: 99px; background: #dcecff; color: #174f8e; font-size: 11px; font-weight: 700; transition: background .16s, transform .16s; }
@@ -181,13 +180,4 @@ textarea {
 .experience-app { color: white; }
 .experience-background { position: absolute; inset: 0; background-size: cover; background-position: center; filter: blur(25px); }
 .experience-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(10 16 28 / .65), rgb(10 16 28 / .94)); }
-.education-app { color: #292722; background: #faf8f2; }
-.education-app .app-header { background: rgb(250 248 242 / .9); border-color: #e9e4d9; color: #a77a0d; }
-.education-app .app-header-title { color: #39352d; }
-.education-divider { height: 1px; margin: 23px 0; background: #e7e1d5; }
-.education-heading { font-size: 17px; font-weight: 650; letter-spacing: -.025em; }
-.education-list { margin-top: 10px; }
-.education-list li { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px solid #ede8df; font-size: 13px; line-height: 1.7; color: #625d55; }
-.education-list li:last-child { border: 0; }
-.education-dot { width: 6px; height: 6px; margin-top: 8px; flex-shrink: 0; border-radius: 50%; background: #cda942; }
 html[data-reduce-motion="true"] *, html[data-reduce-motion="true"] *::before, html[data-reduce-motion="true"] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

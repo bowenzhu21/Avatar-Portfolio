@@ -2,9 +2,12 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
-import { useState } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import { AppHeader } from "@/components/apps/AppNavigation";
 import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
+import { ProjectGlyph } from "./ProjectGlyph";
+import { projectIdentities, type ProjectIdentity } from "./projectIdentities";
+import styles from "./ProjectIdentity.module.css";
 
 interface ProjectAppLink { title: string; href: string; iconSrc: string }
 interface ProjectPreview {
@@ -45,38 +48,39 @@ export function ProjectAppShell({ title, backgroundImageSrc, summary, bullets, p
   const demo = primaryAction ?? links.find((link) => /demo/i.test(link.title));
   const source = links.find((link) => /^https:\/\/github\.com\//i.test(link.href));
   const primary = demo ?? source ?? links[0];
+  const identity = projectIdentities[title];
+  const theme = identity ? { "--project-accent": identity.color, "--project-ink": identity.ink } as CSSProperties : undefined;
 
   return (
-    <div className={`project-app ${shellTone === "light" ? "project-app-light" : ""}`}>
-      <div className="project-tint" style={{ backgroundImage: `url("${backgroundImageSrc}")` }} aria-hidden="true" />
+    <div className={`project-app ${identity ? styles.app : ""} ${shellTone === "light" ? "project-app-light" : ""}`} style={theme}>
       <AppHeader title={title} />
       <div className="relative min-h-0 flex-1 overflow-hidden">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={activeTab} initial={{ opacity: 0, y: reducedMotion ? 0 : 5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: reducedMotion ? 0 : 0.16 }} className="app-scroll h-full overflow-y-auto px-5 pb-7 pt-5">
             {activeTab === "overview" ? (
               <div className="space-y-6">
-                <div className="flex items-center gap-4">
-                  <div className="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-[18px] border border-[color:var(--project-line)] shadow-lg">
-                    <Image src={backgroundImageSrc} alt="" fill sizes="72px" className="object-cover" />
+                <header className={styles.hero}>
+                  <div className={styles.topline}>
+                    <Image src={identity?.icon ?? backgroundImageSrc} alt="" width={36} height={36} className={styles.icon} />
+                    <p className={styles.category}>{identity?.category ?? preview.label ?? "Independent project"}</p>
                   </div>
-                  <div className="min-w-0">
-                    <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.045em]">{title}</h1>
-                    <p className="mt-1 text-xs leading-5 opacity-60">{preview.label ?? "Independent project"}</p>
-                    {primary ? <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <h1 className={styles.title}>{title}</h1>
+                    {identity ? <><p className={styles.headline}>{identity.headline}</p><ProjectGlyph kind={identity.kind} step={1} className={styles.motif} /></> : null}
+                    {primary ? <div className={styles.actions}>
                       <a className="project-primary" href={primary.href} target="_blank" rel="noopener noreferrer">{demo ? "Open demo" : /^https:\/\/github\.com\//i.test(primary.href) ? "View code" : primary.title}<span aria-hidden="true">↗</span></a>
                       {demo && source ? <a className="text-xs font-medium opacity-70 transition hover:opacity-100" href={source.href} target="_blank" rel="noopener noreferrer">GitHub ↗</a> : null}
                     </div> : null}
-                  </div>
-                </div>
+                </header>
+                <p className={styles.summary}>{summary}</p>
                 <figure>
+                  <div className={styles.sectionLabel}><span>{preview.label === "Architecture" ? "The architecture" : "Inside the project"}</span><span>01 / Preview</span></div>
                   <Preview image={preview} />
                   <figcaption className="mt-2 text-[11px] opacity-50">{preview.label ?? "Project preview"}</figcaption>
                 </figure>
-                <section className="project-section"><h2>About this project</h2><p className="text-[13px] leading-[1.8] opacity-80">{summary}</p></section>
-                {bullets.length ? <button type="button" onClick={() => setActiveTab("highlights")} className="project-more"><span>Explore the details</span><span aria-hidden="true">→</span></button> : null}
+                {bullets.length ? <button type="button" onClick={() => setActiveTab("highlights")} className="project-more"><span>Explore how it works</span><span aria-hidden="true">→</span></button> : null}
               </div>
             ) : activeTab === "highlights" ? (
-              <section className="project-section"><h1 className="!text-[22px] !mb-5">Behind the build</h1><ul className="divide-y divide-[color:var(--project-line)]">{bullets.map((bullet, index) => <li key={bullet} className="flex gap-4 py-5 first:pt-0"><span className="pt-0.5 text-[11px] font-medium tabular-nums opacity-35">{String(index + 1).padStart(2, "0")}</span><p className="text-[13px] leading-[1.85] opacity-85">{bullet}</p></li>)}</ul></section>
+              <section className="project-section"><p className={styles.sectionLabel}>Anatomy of the project</p><h1 className={styles.buildTitle}>Behind the build.</h1>{identity ? <SystemSketch identity={identity} /> : null}<ul className="divide-y divide-[color:var(--project-line)]">{bullets.map((bullet, index) => <li key={bullet} className="flex gap-4 py-5 first:pt-0"><span className={`${styles.number} pt-0.5 text-[11px] tabular-nums`}>{String(index + 1).padStart(2, "0")}</span><p className="text-[13px] leading-[1.85] opacity-85">{bullet}</p></li>)}</ul></section>
             ) : activeTab === "gallery" ? (
               <section className="space-y-4">
                 <div className="flex items-center justify-between"><h1 className="text-[22px] font-semibold tracking-tight">A closer look</h1><span className="text-xs tabular-nums opacity-50">{imageIndex + 1} / {images.length}</span></div>
@@ -105,5 +109,19 @@ export function ProjectAppShell({ title, backgroundImageSrc, summary, bullets, p
 }
 
 function Preview({ image }: { image: ProjectPreview }) {
-  return <div className="relative overflow-hidden rounded-2xl border border-[color:var(--project-line)] bg-black/10" style={{ aspectRatio: image.aspectRatio ?? 1.25 }}><Image src={image.src} alt={image.alt} fill sizes="(max-width: 768px) 88vw, 340px" className={`${image.fit === "cover" ? "object-cover" : "object-contain"} ${image.paddingClassName ?? ""}`} /></div>;
+  const portrait = image.aspectRatio !== undefined && image.aspectRatio < 0.7;
+  return <div className={`relative overflow-hidden rounded-2xl border border-[color:var(--project-line)] bg-black/10 ${portrait ? "mx-auto max-h-[440px] max-w-full" : ""}`} style={{ aspectRatio: image.aspectRatio ?? 1.25, ...(portrait ? { width: 204 } : {}) }}><Image src={image.src} alt={image.alt} fill sizes={portrait ? "204px" : "(max-width: 768px) 88vw, 340px"} className={`${image.fit === "cover" ? "object-cover" : "object-contain"} ${image.paddingClassName ?? ""}`} /></div>;
+}
+
+function SystemSketch({ identity }: { identity: ProjectIdentity }) {
+  const [step, setStep] = useState(0);
+  const noteId = useId();
+  return <div className={styles.sketch}>
+    <div className={styles.sketchHeader}><span>System sketch</span><span>Tap to explore</span></div>
+    <ProjectGlyph kind={identity.kind} step={step} className={styles.diagram} />
+    <div className={styles.steps} role="group" aria-label="Explore the system stages">
+      {identity.steps.map((label, index) => <button key={label} type="button" className={styles.step} aria-pressed={step === index} aria-controls={noteId} onClick={() => setStep(index)}><span aria-hidden="true">0{index + 1}</span>{label}</button>)}
+    </div>
+    <p id={noteId} className={styles.note} aria-live="polite" aria-atomic="true">{identity.notes[step]}</p>
+  </div>;
 }

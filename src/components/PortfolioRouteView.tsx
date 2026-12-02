@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import type { Route } from "next";
 import clsx from "clsx";
 import { PhoneIconButton, PhoneZoomSurface } from "@/components/PhoneZoomSurface";
+import { PhoneWallpaper } from "@/components/PhoneWallpaper";
 import type { PhoneIconOrigin } from "@/utils/phone-motion";
 import { ExperienceApp } from "@/components/experience/ExperienceApp";
 import { ContactApp } from "@/components/other/ContactApp";
@@ -581,9 +582,11 @@ export function PortfolioRouteView({ route }: PortfolioRouteViewProps) {
   const clipScreenShell = phoneScreen.view !== "home";
   const parent = getPhoneParent(phoneScreen);
   const integratedHeader = phoneScreen.view === "detail" && (phoneScreen.app === "projects" || phoneScreen.app === "primitives" || phoneScreen.app === "experience" || visibleEntity?.id === "school");
+  const wallpaperActive = phoneScreen.view === "home" || (phoneScreen.view === "list" && (phoneScreen.app === "projects" || phoneScreen.app === "primitives" || phoneScreen.app === "experience"));
 
   return (
-    <div ref={viewportRef} onClickCapture={captureLaunch} className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-[2.5rem]" style={wallpaperStyle}>
+    <div ref={viewportRef} onClickCapture={captureLaunch} className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-[2.5rem]">
+      <PhoneWallpaper active={wallpaperActive} />
       <div ref={homeRef} inert={phoneScreen.view !== "home"} aria-hidden={phoneScreen.view !== "home" || undefined} className="absolute inset-0 flex min-h-0 flex-col">
         <PhoneStatusBar timeLabel={timeLabel} />
         {homeScreen}

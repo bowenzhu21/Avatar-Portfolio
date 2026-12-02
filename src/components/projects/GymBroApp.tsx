@@ -19,7 +19,7 @@ export function GymBroApp() {
         alt: "GymBro preview",
         fit: "contain",
         paddingClassName: "p-4",
-        label: "App Preview",
+        label: "Landing page",
       }}
       links={[
         {

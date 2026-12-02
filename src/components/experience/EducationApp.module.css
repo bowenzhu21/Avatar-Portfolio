@@ -1,0 +1,80 @@
+.app {
+  --ink: #282a25;
+  --muted: #747466;
+  --gold: #e2b847;
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 2.35rem;
+  color: var(--ink);
+  background: #f5f3e9;
+}
+
+.app :global(.app-header) { min-height: 57px; border-color: #dedcce; background: #f5f3e9; color: #766335; backdrop-filter: none; }
+.app :global(.app-header-title) { color: var(--ink); }
+.navigation { z-index: 1; flex-shrink: 0; padding: 14px 23px 13px; border-bottom: 1px solid #e1dfd2; }
+.journalLabel { display: block; margin-bottom: 10px; color: var(--muted); font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: .17em; }
+.tabs { display: flex; gap: 3px; padding: 3px; border: 1px solid #dcd9c9; border-radius: 10px; background: #eae7db; }
+.tab { flex: 1; min-height: 34px; border-radius: 7px; color: #787668; font-size: 11px; font-weight: 600; transition: background .18s, color .18s, box-shadow .18s; }
+.tab[aria-selected="true"] { color: #38392f; background: #fffdf6; box-shadow: 0 1px 4px #38362112; }
+.tab:focus-visible, .page:focus-visible { outline: 2px solid #9a7620; outline-offset: -2px; }
+.pages { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.page { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 23px 23px 32px; scrollbar-width: thin; scrollbar-color: #c7c2ae transparent; }
+.titleBlock { margin-bottom: 22px; }
+.eyebrow { color: #817a60; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .2em; }
+.university { margin-top: 3px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(40px, 11vw, 49px); font-weight: 400; line-height: 1.15; letter-spacing: -.06em; }
+.university > span { color: #b68c25; }
+.titleRule { display: flex; align-items: center; justify-content: space-between; margin-top: 13px; padding-top: 9px; border-top: 3px solid var(--gold); color: #676a5d; font-size: 9px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; }
+.studentRecord { position: relative; isolation: isolate; overflow: hidden; border-radius: 15px; color: #fffdf0; background: #222720; box-shadow: 0 12px 21px -15px #282a2570; }
+.recordTexture { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, #1f251fea, #1f251f65), url("/experiences/waterloo_bg.jpg") center 40% / cover; opacity: .64; }
+.recordBody { padding: 18px 20px 19px; }
+.recordTop { display: flex; height: 32px; align-items: center; justify-content: space-between; }
+.recordTop > span { color: #d9ca90; font-size: 9px; text-transform: uppercase; letter-spacing: .15em; }
+.crest { width: 38px; height: 38px; border-radius: 50%; mix-blend-mode: screen; }
+.studentName { margin-top: 17px; font-family: Georgia, "Times New Roman", serif; font-size: 28px; font-weight: 400; line-height: 1.15; letter-spacing: -.025em; }
+.degree { max-width: 230px; margin-top: 9px; color: #e6e8d9; font-size: 12px; line-height: 1.65; }
+.studyDates { margin-top: 11px; color: #b4baa6; font-size: 10px; letter-spacing: .02em; }
+.recordFooter { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 15px 20px 16px; border-top: 1px dashed #c0c8a73b; background: #16201642; }
+.statLabel { display: block; color: #b3baa6; font-size: 8px; text-transform: uppercase; letter-spacing: .09em; }
+.recordFooter p { display: flex; align-items: baseline; gap: 6px; margin-top: 4px; }
+.recordFooter strong { color: #f2cf63; font-family: Georgia, "Times New Roman", serif; font-size: 30px; font-weight: 400; line-height: 1; }
+.recordFooter p > span { color: #c8ceb9; font-size: 10px; }
+.recordField { border-left: 1px solid #b8c4a52b; padding-left: 15px; }
+.recordField p { color: #eceddc; font-size: 11px; line-height: 1.5; }
+.fieldNote { position: relative; margin-top: 28px; padding-left: 15px; border-left: 1px solid #cfc8ab; }
+.fieldNote h2 { font-family: Georgia, "Times New Roman", serif; font-size: 19px; font-weight: 400; letter-spacing: -.025em; }
+.fieldNote h2 > span { display: inline-block; margin-right: 3px; color: #a38a39; font-family: sans-serif; }
+.fieldNote > p { margin-top: 12px; color: #666b5e; font-size: 12px; line-height: 1.9; }
+.disciplines { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.disciplines > span { border: 1px solid #dad6c3; border-radius: 4px; padding: 4px 6px; color: #77745e; font-size: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: .035em; }
+.pageFooter { margin-top: 27px; color: #8e8b77; font-family: Georgia, "Times New Roman", serif; font-size: 11px; font-style: italic; }
+.sectionTitle { margin-top: 9px; font-family: Georgia, "Times New Roman", serif; font-size: 36px; font-weight: 400; line-height: 1.1; letter-spacing: -.04em; }
+.sectionTitle em { color: #a28532; font-weight: 400; }
+.introduction { max-width: 220px; margin-top: 13px; color: #797b6b; font-size: 11px; line-height: 1.75; }
+.honoursGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.honour { position: relative; display: flex; min-height: 140px; flex-direction: column; justify-content: space-between; padding: 16px 14px 14px; border: 1px dashed #c4b995; border-radius: 3px 15px 3px 3px; background: #f9f7ed; }
+.honour:first-child { border: 1px solid #c9a841; background: #e9c966; }
+.honourCorner { position: absolute; top: 10px; right: 12px; color: #b09c5d; font-size: 10px; }
+.honour:first-child .honourCorner { color: #92752a; }
+.honourMark { margin-bottom: 13px; font-family: Georgia, "Times New Roman", serif; font-size: 28px; line-height: 1.15; letter-spacing: -.04em; }
+.honour > p { color: #67694f; font-size: 10px; line-height: 1.7; }
+.honour:first-child > p { color: #5e511e; }
+.competitions { margin-top: 29px; }
+.sectionHeading { padding-bottom: 11px; border-bottom: 1px solid #cfcbb6; }
+.sectionHeading > h2 { font-family: Georgia, "Times New Roman", serif; font-size: 20px; font-weight: 400; letter-spacing: -.03em; }
+.sectionHeading > span { display: block; margin-top: 6px; color: #969178; font-size: 8px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; }
+.competitions li { display: flex; align-items: baseline; gap: 15px; padding: 15px 0; border-bottom: 1px solid #e2decd; color: #646857; font-size: 11px; line-height: 1.6; }
+.entryNumber { color: #a99b6a; font-size: 9px; font-variant-numeric: tabular-nums; }
+.app[data-reduced-motion="true"] .tab { transition: none; }
+
+@media (prefers-reduced-motion: reduce) { .tab { transition: none; } }
+@media (max-width: 359px) {
+  .navigation { padding-right: 19px; padding-left: 19px; }
+  .page { padding-right: 19px; padding-left: 19px; }
+  .honour { padding-right: 11px; padding-left: 11px; }
+  .honourMark { font-size: 25px; }
+}
