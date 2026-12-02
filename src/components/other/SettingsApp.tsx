@@ -16,7 +16,6 @@ export function SettingsApp() {
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-[2.45rem] bg-[#f2f2f6] text-[#17191c]">
       <header className="shrink-0 px-6 pb-5 pt-7">
-        <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#92929a]">Make yourself at home</p>
         <h1 className="mt-1 text-[1.9rem] font-semibold tracking-[-0.055em]">Settings</h1>
       </header>
       <main className="min-h-0 flex-1 space-y-7 overflow-y-auto px-4 pb-9">
@@ -37,7 +36,7 @@ export function SettingsApp() {
               </div>
             </div>
           </div>
-          <p className="mt-2 px-3 text-[10px] leading-4 text-[#91919a]">Background music stays quieter than Bowen’s voice.</p>
+          <p className="mt-2 px-3 text-[10px] leading-4 text-[#91919a]">Music stays quieter during voice chats.</p>
         </section>
 
         <section aria-labelledby="settings-motion">
@@ -47,9 +46,9 @@ export function SettingsApp() {
             <div className="min-w-0 flex-1"><p className="text-[13px] font-medium">Reduce motion</p><p className="mt-0.5 text-[10px] text-[#909099]">{systemReducedMotion ? "Enabled on your device" : "Gentler transitions"}</p></div>
             <Switch checked={Boolean(systemReducedMotion) || reduceMotion} onChange={() => setReduceMotion(!reduceMotion)} disabled={Boolean(systemReducedMotion)} label="Reduce motion" />
           </div>
-          <p className="mt-2 px-3 text-[10px] leading-4 text-[#91919a]">{systemReducedMotion ? "Your device’s motion preference is always respected." : "Reduce movement when opening apps and browsing content."}</p>
+          <p className="mt-2 px-3 text-[10px] leading-4 text-[#91919a]">{systemReducedMotion ? "Using your device’s motion setting." : "Less movement throughout the site."}</p>
         </section>
-        <p className="px-3 text-center text-[10px] text-[#aaaab2]">Preferences apply to this visit.</p>
+        <p className="px-3 text-center text-[10px] text-[#aaaab2]">Applies to this visit.</p>
       </main>
     </div>
   );

@@ -19,49 +19,49 @@ const projects: Record<SystemsProjectId, SystemsProjectConfig> = {
     title: "ModelGate",
     category: "Model release engineering",
     summary:
-      "A good score can hide a bad model. The evidence decides what ships.",
+      "Evaluate synthetic geometry models and gate releases on verified evidence.",
     bullets: [
-      "Train on synthetic geometry. Keep each shape and its transforms together.",
-      "Block a flawed model at 92% overall accuracy. The weak slice tells another story.",
-      "Recompute the evidence. Reject altered reports, mismatched models, and stale baselines.",
-      "Promote atomically. Preserve the artifacts. Roll back with a trace.",
+      "Train on synthetic geometry with grouped shapes and transforms.",
+      "Block a flawed model despite 92% overall accuracy using slice-level checks.",
+      "Reject altered evidence, mismatched models, and stale baselines.",
+      "Promote atomically, preserve artifacts, and trace rollbacks.",
     ],
     demoCaption:
-      "Explore the 3D point clouds, confusion matrices, and release decisions. This saved report comes from executed training and failure drills on synthetic geometry.",
-    demoAlt: "ModelGate release explorer showing model evaluation and release evidence",
-    action: "Explore the release decisions",
+      "Saved results from training and failure drills on synthetic geometry.",
+    demoAlt: "ModelGate evaluation and release evidence",
+    action: "Explore releases",
   },
   flightdeck: {
     title: "FlightDeck",
     category: "Telemetry & mission replay",
     summary:
-      "Replay the mission. Follow the signal. Find what slipped between the packets.",
+      "Replay simulated missions and trace telemetry faults to their source.",
     bullets: [
-      "Reorder late telemetry in C++17, within explicit memory limits.",
-      "Record the stream and its rules. Replay the same findings.",
-      "Surface clock faults, dropouts, duplicates, and impossible moves.",
-      "Six simulated vehicles. 46 findings. Every fault has a trail.",
+      "Reorder late telemetry in C++17 within fixed memory limits.",
+      "Record streams and rules for reproducible replay.",
+      "Detect clock faults, dropouts, duplicates, and impossible moves.",
+      "Trace 46 findings across six simulated vehicles.",
     ],
     demoCaption:
-      "Six simulated vehicles. A scrubbable mission map, fault filters, and a timeline back to each packet.",
-    demoAlt: "FlightDeck mission replay map with vehicle tracks and fault timeline",
+      "Six simulated vehicles, with a mission map and packet-level fault timeline.",
+    demoAlt: "FlightDeck vehicle tracks and fault timeline",
     action: "Replay the mission",
   },
   clearinghouse: {
     title: "Clearinghouse",
     category: "Payment systems & recovery",
     summary:
-      "Payments repeat. Processes stop. The books still have to balance.",
+      "A payment ledger that handles retries, crashes, and reconciliation.",
     bullets: [
-      "Commit the event, balanced journal, retry response, and outgoing message together.",
-      "Post duplicate events once. Hold early refunds until their capture arrives.",
-      "Recover delivery after crashes. Fence stale workers. Keep retries bounded.",
-      "Eight failure drills. Nine balanced journals. Ten unique receipts.",
+      "Commit events, balanced journals, retry responses, and outgoing messages atomically.",
+      "Deduplicate events and hold early refunds until capture.",
+      "Recover delivery with fenced workers and bounded retries.",
+      "Eight failure drills, nine balanced journals, ten unique receipts.",
     ],
     demoCaption:
-      "Synthetic payments, real database transactions. Inspect the ledger, recovery drills, and settlement mismatches in this saved run.",
-    demoAlt: "Clearinghouse operations console with payment journals and reconciliation results",
-    action: "Inspect the operations report",
+      "A saved run of synthetic payments through real database transactions.",
+    demoAlt: "Clearinghouse journals and reconciliation results",
+    action: "View report",
   },
 };
 
@@ -92,15 +92,15 @@ export function SystemsProjectApp({ projectId }: { projectId: SystemsProjectId }
           alt: project.demoAlt,
           fit: "contain",
           aspectRatio: 1512 / 771,
-          label: "From the working demo",
+          label: "Demo",
           caption: project.demoCaption,
           href: demoUrl,
         },
       ]}
       links={[
-        { title: "Interactive demo", href: demoUrl, iconSrc: "/appicons/links.png" },
+        { title: "Demo", href: demoUrl, iconSrc: "/appicons/links.png" },
         {
-          title: "Source on GitHub",
+          title: "GitHub",
           href: `https://github.com/bowenzhu21/${projectId}`,
           iconSrc: "/appicons/github.svg",
         },

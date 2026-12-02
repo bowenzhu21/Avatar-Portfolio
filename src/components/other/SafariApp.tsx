@@ -8,9 +8,9 @@ import { parseSafariContent } from "@/utils/safari-content";
 import type { SafariHistoryEntry, SafariQueryResponse, SafariSource } from "@/types";
 
 const startSuggestions = [
-  "What projects has Bowen built?",
-  "Tell me about Bowen’s experience",
-  "What does Bowen enjoy outside of work?",
+  "What has Bowen built?",
+  "Where has Bowen worked?",
+  "What are Bowen’s hobbies?",
 ];
 
 const favorites = [
@@ -71,7 +71,7 @@ export function SafariApp() {
       const payload: unknown = await response.json().catch(() => null);
       const payloadError = payload && typeof payload === "object" && "error" in payload && typeof payload.error === "string" ? payload.error : null;
       if (!response.ok || payloadError || !isSafariQueryResponse(payload)) {
-        throw new Error(payloadError || "The page could not be loaded right now.");
+        throw new Error(payloadError || "Couldn’t load this page.");
       }
       const nextEntry: SafariHistoryEntry = {
         title: payload.title,
@@ -84,14 +84,14 @@ export function SafariApp() {
       commitEntry(nextEntry);
     } catch (error) {
       if (controller.signal.aborted) return;
-      const message = error instanceof Error ? error.message : "The page could not be loaded right now.";
+      const message = error instanceof Error ? error.message : "Couldn’t load this page.";
       const nextEntry: SafariHistoryEntry = {
-        title: "This page couldn’t load",
+        title: "Couldn’t load page",
         url: "bowen.ai/error",
         query,
         type: "error",
         errorMessage: message,
-        content: "Try again, or search with a shorter question.",
+        content: "Try again or shorten your search.",
       };
       commitEntry(nextEntry);
     } finally {
@@ -214,7 +214,7 @@ function SafariStartPage({ onSuggestionClick }: { onSuggestionClick: (query: str
         </div>
       </section>
       <section className="mt-8" aria-labelledby="safari-explore">
-        <h2 id="safari-explore" className="text-[0.92rem] font-semibold tracking-[-0.025em]">Explore Bowen’s world</h2>
+        <h2 id="safari-explore" className="text-[0.92rem] font-semibold tracking-[-0.025em]">Ask Bowen</h2>
         <div className="mt-3 divide-y divide-[#e9e9ef]">
           {startSuggestions.map((suggestion) => (
             <button key={suggestion} type="button" onClick={() => onSuggestionClick(suggestion)} className="flex min-h-14 w-full items-center justify-between gap-4 py-3 text-left text-[0.84rem] leading-5 text-[#72727d] transition-colors hover:text-[#007aff]">
@@ -223,7 +223,7 @@ function SafariStartPage({ onSuggestionClick }: { onSuggestionClick: (query: str
           ))}
         </div>
       </section>
-      <p className="mt-5 text-[0.73rem] leading-5 text-[#a1a1ab]">Ask about Bowen, or enter a website to read a simple page preview.</p>
+      <p className="mt-5 text-[0.73rem] leading-5 text-[#a1a1ab]">Ask about Bowen or preview a website.</p>
     </div>
   );
 }
@@ -233,7 +233,7 @@ function SafariLoadingPage({ query }: { query: string }) {
   return (
     <div role="status" aria-live="polite" className="flex h-full flex-col justify-center px-7">
       <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#e9edf5] text-[#94a4bf]"><SafariIcon name="search" /></div>
-      <h1 className="text-[1.25rem] font-semibold tracking-[-0.04em]">Finding your page</h1>
+      <h1 className="text-[1.25rem] font-semibold tracking-[-0.04em]">Loading…</h1>
       <p className="mt-2 break-words text-[0.85rem] leading-6 text-[#8a8a95]">{query}</p>
       <div aria-hidden="true" className={`mt-7 space-y-3 ${reduceMotion ? "" : "animate-pulse"}`}>
         <div className="h-2 w-full rounded-full bg-[#e5e5ed]" /><div className="h-2 w-[88%] rounded-full bg-[#e5e5ed]" /><div className="h-2 w-[65%] rounded-full bg-[#e5e5ed]" />

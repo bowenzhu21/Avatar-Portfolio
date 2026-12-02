@@ -152,7 +152,6 @@ def main():
         Paragraph(" &nbsp; / &nbsp; ".join([
             text(resume["location"]),
             link(resume["email"], "mailto:" + resume["email"]),
-            link(resume["phone"], "tel:+" + "".join(c for c in "1" + resume["phone"] if c.isdigit())),
         ]), STYLES["contact"]),
         Paragraph(" &nbsp; / &nbsp; ".join([
             link(resume[key], "https://" + resume[key])

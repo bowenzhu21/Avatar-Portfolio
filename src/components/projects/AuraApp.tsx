@@ -3,8 +3,8 @@
 import { ProjectAppShell } from "@/components/projects/ProjectAppShell";
 
 const auraBullets = [
-  "Built Aura, a real-time voice interface that enables conversational interaction with software using a streaming pipeline of STT, LLM reasoning, and TTS.",
-  "Designed a low-latency, stateful voice system using LiveKit, ElevenLabs, and Gemini, supporting real-time audio streaming, intent routing, and multi-turn interaction.",
+  "Stream speech recognition, LLM reasoning, and speech synthesis in one pipeline.",
+  "Built with LiveKit, ElevenLabs, and Gemini, with intent routing and conversation memory.",
 ];
 
 export function AuraApp() {
@@ -12,7 +12,7 @@ export function AuraApp() {
     <ProjectAppShell
       title="Aura"
       backgroundImageSrc="/aura/aura_bg.jpg"
-      summary="Aura is a real-time voice interface that lets you interact with software using natural conversation, powered by a live streaming pipeline and AI-driven responses."
+      summary="Interact with software through natural conversation, with real-time voice responses."
       bullets={auraBullets}
       preview={{
         src: "/aura/architecture.png",

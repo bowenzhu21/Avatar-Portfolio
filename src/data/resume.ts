@@ -5,7 +5,6 @@ export const resumeRecord = {
   name: "Bowen Zhu",
   website: "bowenzhu.ca",
   location: "Sunnyvale, CA",
-  phone: "(647) 801-2866",
   email: "bowenzhu66@gmail.com",
   github: "github.com/bowenzhu21",
   linkedin: "linkedin.com/in/bowenzhu21",

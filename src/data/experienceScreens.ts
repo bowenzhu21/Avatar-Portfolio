@@ -60,9 +60,9 @@ export const experienceScreens: Record<string, ExperienceScreenRecord> = {
     accent: "#8fa8d8",
     textTone: "light",
     bullets: [
-      "Reduced sensor-to-app latency and improved data capture reliability by integrating processing into the mobile app and implementing offline buffering with backpressure.",
+      "Reduced sensor latency with mobile processing; improved capture reliability with offline buffering and backpressure.",
       "Shipped production C++ firmware and synchronized BLE mobile clients.",
-      "Built sensor pipeline with FastAPI + PostgreSQL on AWS, and Python fusion algorithms for joint-angle estimation.",
+      "Built an AWS sensor pipeline with FastAPI/PostgreSQL and Python sensor fusion for joint-angle estimation.",
     ],
   },
   momenta: {
@@ -78,9 +78,9 @@ export const experienceScreens: Record<string, ExperienceScreenRecord> = {
     accent: "#7b63ff",
     textTone: "light",
     bullets: [
-      "Infra for AI voice detection by building a Twilio pipeline with sliding-window buffering.",
-      "Increased inference throughput and supported concurrent call classifications per GPU node by building a TensorRT-optimized GPU inference service on AWS T4 instances.",
-      "Reduced GPU over-provisioning and enabled 60 s scale-out with Kubernetes autoscaling on Redis queue depth.",
+      "Built a Twilio AI voice-detection pipeline with sliding-window buffering.",
+      "Increased inference throughput and supported concurrent calls with TensorRT on AWS T4 GPUs.",
+      "Reduced GPU over-provisioning; scaled out in 60 seconds using Kubernetes and Redis queue depth.",
     ],
   },
   "jma-consulting": {
@@ -96,8 +96,8 @@ export const experienceScreens: Record<string, ExperienceScreenRecord> = {
     accent: "#4b9f78",
     textTone: "light",
     bullets: [
-      "Automated admin workflows for the Python Software Foundation by shipping MySQL + JavaScript backend extensions.",
-      "Scaled classification and taxonomy structuring for product SKUs.",
+      "Automated Python Software Foundation admin workflows with MySQL and JavaScript.",
+      "Scaled product SKU classification and taxonomy.",
     ],
   },
   school: {
@@ -112,7 +112,7 @@ export const experienceScreens: Record<string, ExperienceScreenRecord> = {
     accent: "#916d2c",
     textTone: "light",
     description:
-      "I study Systems Design Engineering at the University of Waterloo. I like it because it pushes me to think across software, systems, hardware, and product constraints rather than staying boxed into one narrow lane.",
+      "I like connecting software, hardware, and product through systems design.",
     bullets: [
       "Bill Harvey Scholar (1 of 1) | Lloyd Auckland Invitational | AIME Qualifier | 5x CEMC National Honour (Top 3%)",
       "3.9 GPA | Competitions: Optiver Trading Comp | HackIllinois | NexHacks | 1st Place - Toronto Model UN",

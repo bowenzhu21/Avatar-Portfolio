@@ -44,7 +44,7 @@ export function ExperienceApp({ screenId }: { screenId: keyof typeof experienceS
             <section className={styles.panel} aria-label={`${screen.title} work`}>
               {screen.description ? <p className={styles.description}>{screen.description}</p> : null}
               {screen.bullets.length ? <>
-                <h2 className={styles.eyebrow}>What I worked on</h2>
+                <h2 className={styles.eyebrow}>Highlights</h2>
                 <ul className={styles.bullets}>
                   {screen.bullets.map((bullet) => <li key={bullet}>
                     <span className={styles.bullet} style={{ background: screen.accent }} aria-hidden="true" />

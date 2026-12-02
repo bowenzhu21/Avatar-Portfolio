@@ -105,11 +105,11 @@ export function ProjectAppShell({ title, backgroundImageSrc, summary, bullets, p
                   <div className={styles.thumbnails}>{images.map((item, index) => <motion.button whileTap={press} type="button" key={item.id} onClick={() => setImageIndex(index)} aria-label={`Show ${title} image ${index + 1}`} aria-pressed={index === imageIndex} className={styles.thumbnail}><Image src={item.src} alt="" fill sizes="56px" className="object-cover" /></motion.button>)}</div>
                   <motion.button whileTap={press} type="button" className={styles.arrow} aria-label="Next image" onClick={() => setImageIndex((value) => (value + 1) % images.length)}>›</motion.button>
                 </div> : null}
-                {activeImage.href ? <a className={styles.more} href={activeImage.href} target="_blank" rel="noopener noreferrer">Open interactive demo <span aria-hidden="true">↗</span></a> : null}
+                {activeImage.href ? <a className={styles.more} href={activeImage.href} target="_blank" rel="noopener noreferrer">Open demo <span aria-hidden="true">↗</span></a> : null}
               </motion.section>
             ) : (
               <motion.section variants={enter} className={`${styles.glass} ${styles.details}`}>
-                <h1 className={styles.sectionTitle}>Explore further</h1>
+                <h1 className={styles.sectionTitle}>Links</h1>
                 <div className={styles.links}>{links.map((link) => <motion.a key={link.href} whileTap={press} href={link.href} target="_blank" rel="noopener noreferrer" className={styles.link}>
                   <Image src={link.iconSrc} alt="" width={20} height={20} className="object-contain brightness-0 invert" /><span>{link.title}</span><span aria-hidden="true">↗</span>
                 </motion.a>)}</div>

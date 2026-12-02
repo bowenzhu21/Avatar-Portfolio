@@ -32,16 +32,16 @@ const godProjectConfigs: Record<
     title: "Apollo",
     backgroundImageSrc: "/apollo/apollo_bg.jpg",
     summary:
-      "A hands-free AI interface that turns hand poses into prompts and deliberate actions.",
+      "Control an AI interface with hand gestures and deliberate actions.",
     bullets: [
-      "Built a gesture-controlled LLM interface using MediaPipe, mapping hand poses to structured prompt primitives and actions for fully hands-free AI interaction.",
-      "Designed a secure inference gateway with Vercel API routes and provider abstraction, adding validation, rate limiting, and timeout handling to prevent API key exposure.",
-      "Implemented action gating and debouncing with 2s hold logic to ensure reliable input in a continuous vision-based control system.",
+      "Map MediaPipe hand poses to prompts and actions.",
+      "Keep API keys server-side, with validation, rate limits, and timeouts.",
+      "Require a 2s hold to confirm actions and reduce accidental inputs.",
     ],
     preview: {
       src: "/apollo/apollo_1.png",
       alt: "Apollo preview",
-      label: "Project View",
+      label: "Preview",
     },
     galleryImages: [
       {
@@ -72,16 +72,16 @@ const godProjectConfigs: Record<
     title: "Aphrodite",
     backgroundImageSrc: "/aphrodite/aphrodite_bg.jpg",
     summary:
-      "A gesture-controlled instrument that turns hand movement into pitch, texture, and sound.",
+      "Shape pitch, texture, and sound with your hands.",
     bullets: [
-      "Built a real-time gesture-controlled audio engine using MediaPipe and the Web Audio API, mapping hand motion to pitch, gain, and effects.",
-      "Implemented a custom audio signal chain with oscillators, reverb, delay, envelopes, and frequency quantization to musical scales for coherent synthesis.",
-      "Designed a low-latency feedback loop combining continuous CV input, audio processing, and waveform/particle visualizations.",
+      "Control pitch, gain, and effects with MediaPipe and Web Audio.",
+      "Combine oscillators, reverb, delay, and envelopes with musical scale quantization.",
+      "Pair live audio with waveform and particle visuals.",
     ],
     preview: {
       src: "/aphrodite/aphrodite_1.png",
       alt: "Aphrodite preview",
-      label: "Project View",
+      label: "Preview",
     },
     galleryImages: [
       {
@@ -112,16 +112,16 @@ const godProjectConfigs: Record<
     title: "Hermes",
     backgroundImageSrc: "/hermes/hermes_bg.jpg",
     summary:
-      "A hand-tracked game where your movement shapes the power, spin, and trajectory of every shot.",
+      "A hand-tracked game where movement controls each shot.",
     bullets: [
-      "Built a real-time hand-tracked game engine with physics-based ball simulation, including arc, spin, bounce, and trajectory modeling.",
-      "Translated gesture dynamics into gameplay mechanics, using hand velocity to control shot power, spin, and direction.",
-      "Implemented an adaptive AI opponent with reaction delay, prediction, and controlled error to simulate human-like play.",
+      "Simulate ball arcs, spin, and bounce in real time.",
+      "Map hand velocity to shot power, spin, and direction.",
+      "Play an adaptive AI opponent with reaction delays and controlled errors.",
     ],
     preview: {
       src: "/hermes/hermes_1.png",
       alt: "Hermes preview",
-      label: "Project View",
+      label: "Preview",
     },
     galleryImages: [
       {
@@ -152,16 +152,16 @@ const godProjectConfigs: Record<
     title: "Kronos",
     backgroundImageSrc: "/kronos/kronos_bg.jpg",
     summary:
-      "A browser-based particle world shaped by hand gestures, body movement, and dynamic force fields.",
+      "Shape thousands of particles with hand gestures and body movement.",
     bullets: [
-      "Built a vision-driven particle simulation where hand gestures and body segmentation act as dynamic force fields over thousands of particles.",
-      "Combined hand tracking and full-body segmentation to create spatial interaction, enabling attraction, repulsion, and wave-based effects.",
-      "Engineered a real-time multi-pipeline system with CV inference, particle physics, and rendering running entirely in the browser.",
+      "Use hand tracking and body segmentation to control particle force fields.",
+      "Create attraction, repulsion, and wave effects through movement.",
+      "Run vision, physics, and rendering entirely in the browser.",
     ],
     preview: {
       src: "/kronos/kronos.png",
       alt: "Kronos preview",
-      label: "Project View",
+      label: "Preview",
     },
     galleryImages: [
       {

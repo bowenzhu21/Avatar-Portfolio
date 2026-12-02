@@ -3,11 +3,11 @@
 import { ProjectAppShell } from "@/components/projects/ProjectAppShell";
 
 const adaptSummary =
-  "Adapt is a prompt-driven UI system that translates natural language into structured, working interfaces, enabling fast iteration and dynamic interface generation.";
+  "Turn plain-language prompts into working interfaces with TypeScript and OpenAI.";
 
 const adaptBullets = [
-  "Built a 3-stage OpenAI pipeline to generate, validate & repair TypeScript components by parsing compiler errors into structured context for targeted re-prompting, isolating failure modes across imports, props & type violations.",
-  "Achieved 82% prompt-to-render success across 200 prompts via max-iteration budgeting and failure mode logging.",
+  "Built a 3-stage OpenAI pipeline to generate, validate, and repair TypeScript components.",
+  "Reached 82% prompt-to-render success across 200 prompts with bounded retries.",
 ];
 
 const adaptGalleryImages = [

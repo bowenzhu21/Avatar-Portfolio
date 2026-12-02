@@ -3,7 +3,7 @@
 import { ProjectAppShell } from "@/components/projects/ProjectAppShell";
 
 const robinTrainSummary =
-  "RobinTrain is a customer support agent training platform that evaluates written and voice responses across quality, compliance, and communication dimensions.";
+  "Train support agents with feedback on written and voice responses.";
 
 const robinTrainImages = [
   {
@@ -19,8 +19,8 @@ const robinTrainImages = [
 ] as const;
 
 const robinTrainBullets = [
-  "Architected a customer support agent training platform using RAG and GPT-4o to score written responses on tone, clarity, and compliance.",
-  "Built a voice evaluation pipeline using Deepgram STT and Hume AI to score support responses on tone, empathy, and pacing with 400 ms end-to-end latency.",
+  "Score tone, clarity, and compliance with RAG and GPT-4o.",
+  "Evaluate voice with Deepgram and Hume AI at 400 ms end-to-end latency.",
 ];
 
 

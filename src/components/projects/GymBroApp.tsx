@@ -3,8 +3,8 @@
 import { ProjectAppShell } from "@/components/projects/ProjectAppShell";
 
 const gymBroBullets = [
-  "Built GymBro, a React Native app that matches users with compatible gym partners using biometric and preference-based matching algorithms.",
-  "Developed a Firebase-backed system for real-time messaging, user profiles, and matchmaking, enabling seamless partner discovery and coordination.",
+  "Built in React Native, matching partners by biometrics and preferences.",
+  "Use Firebase for profiles, matchmaking, and real-time messaging.",
 ];
 
 export function GymBroApp() {
@@ -12,7 +12,7 @@ export function GymBroApp() {
     <ProjectAppShell
       title="GymBro"
       backgroundImageSrc="/gymbro/gymbro_bg.jpg"
-      summary="GymBro is a social fitness app that matches users with compatible gym partners using biometric and preference-based algorithms, with built-in messaging for coordination and accountability."
+      summary="Find a compatible gym partner and plan workouts together."
       bullets={gymBroBullets}
       preview={{
         src: "/gymbro/1.png",
