@@ -22,7 +22,7 @@ export function RightSideCard({ children }: RightSideCardProps) {
   const storedPhoneScreen = usePortfolioStore((state) => state.phoneScreen);
   const activeRoute = usePortfolioStore((state) => state.activeRoute);
   const phoneScreen = resolvePhoneScreen(pathname, activeRoute, storedPhoneScreen);
-  const lightAppScreen = ["messages", "safari", "school", "resume", "contact", "settings"].includes(phoneScreen.app)
+  const lightAppScreen = ["messages", "safari", "resume", "settings"].includes(phoneScreen.app)
     || (phoneScreen.app === "phone" && !phoneScreen.callMode);
   const showTopChrome = phoneScreen.view !== "detail";
   const isPortfolioRoute = pathname === "/" || derivePhoneScreen({ route: pathname }).view !== "home";

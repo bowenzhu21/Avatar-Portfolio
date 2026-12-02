@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { avatarConfig } from "@/config/avatar";
+import { AppWallpaper } from "@/components/apps/AppWallpaper";
 import { resumeRecord } from "@/data/resume";
 
 const contactActions = [
@@ -32,49 +33,49 @@ export function ContactApp() {
   }
 
   return (
-    <div className="h-full overflow-y-auto overscroll-contain rounded-[2.45rem] bg-[#f2f2f7] pb-8 text-[#17171c]">
-      <header className="relative h-[22rem] overflow-hidden bg-[#d9d3cb]">
-        <Image
-          src={avatarConfig.profileImageSrc}
-          alt="Bowen Zhu"
-          fill
-          sizes="(max-width: 430px) 100vw, 376px"
-          className="object-cover object-[50%_35%]"
-          priority
-        />
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.02)_38%,rgba(23,20,18,0.68)_100%)]" />
-        <p className="absolute left-5 top-5 rounded-full border border-white/40 bg-white/65 px-3 py-1 text-[0.67rem] font-semibold tracking-[0.1em] text-[#514b45] backdrop-blur-md">MY CARD</p>
-        <div className="absolute inset-x-5 bottom-12 text-white">
-          <h1 className="text-[2.2rem] font-semibold leading-tight tracking-[-0.055em]">{resumeRecord.name}</h1>
-          <p className="mt-1.5 text-[0.82rem] font-medium text-white/85">{resumeRecord.role}</p>
-        </div>
-      </header>
+    <div className="relative isolate h-full overflow-hidden rounded-[2.45rem] bg-[#071525] text-white">
+      <AppWallpaper src="/contact/contact_bg.jpg" />
+      <div className="relative h-full overflow-y-auto overscroll-contain px-5 pb-8 pt-6">
+        <header className="pb-6 text-center">
+          <div className="relative mx-auto h-[104px] w-[104px] overflow-hidden rounded-full border border-white/30 shadow-[0_8px_24px_rgba(0,0,0,0.18)]">
+            <Image
+              src={avatarConfig.profileImageSrc}
+              alt="Bowen Zhu"
+              fill
+              sizes="104px"
+              className="object-cover"
+              priority
+            />
+          </div>
+          <h1 className="mt-4 text-[1.65rem] font-semibold leading-tight tracking-[-0.04em]">{resumeRecord.name}</h1>
+          <p className="mt-2 text-[0.8rem] text-white/80">{resumeRecord.role}</p>
+        </header>
 
-      <nav aria-label="Contact Bowen" className="glass-surface-light relative mx-4 -mt-7 grid grid-cols-4 rounded-[1.4rem] border bg-white/85 p-2 shadow-[0_8px_24px_rgba(31,35,45,0.08)]">
-        {contactActions.map((action) => (
-          <a
-            key={action.label}
-            href={action.href}
-            target={action.href.startsWith("https:") ? "_blank" : undefined}
-            rel={action.href.startsWith("https:") ? "noreferrer" : undefined}
-            className="flex min-h-[4rem] flex-col items-center justify-center gap-1.5 rounded-2xl text-[#007aff] transition-colors hover:bg-white/70 active:bg-[#e9f2ff]"
-          >
-            <ContactIcon name={action.icon} />
-            <span className="text-[0.72rem] font-medium">{action.label}</span>
-          </a>
-        ))}
-      </nav>
+        <nav aria-label="Contact Bowen" className="glass-surface grid grid-cols-4 rounded-[1.4rem] border bg-black/15 p-1.5">
+          {contactActions.map((action) => (
+            <a
+              key={action.label}
+              href={action.href}
+              target={action.href.startsWith("https:") ? "_blank" : undefined}
+              rel={action.href.startsWith("https:") ? "noreferrer" : undefined}
+              className="flex min-h-[4rem] flex-col items-center justify-center gap-1.5 rounded-2xl text-white transition-colors hover:bg-white/10 active:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/80"
+            >
+              <ContactIcon name={action.icon} />
+              <span className="text-[0.72rem] font-medium">{action.label}</span>
+            </a>
+          ))}
+        </nav>
 
-      <main className="px-4 pt-5">
-        <div role="status" aria-live="polite" aria-atomic="true" className="min-h-6 px-1 pb-2 text-[0.75rem] font-medium text-[#56715c]">{copyFeedback}</div>
-        <section aria-label="Contact details" className="overflow-hidden rounded-[1.35rem] bg-white">
-          <ContactDetail label="Email" value={resumeRecord.email} href={`mailto:${resumeRecord.email}`} onCopy={() => void copyDetail("Email", resumeRecord.email)} />
-          <ContactDetail label="Phone" value={resumeRecord.phone} href={`tel:${resumeRecord.phone.replace(/[^\d+]/g, "")}`} onCopy={() => void copyDetail("Phone", resumeRecord.phone)} />
-          <ContactDetail label="Location" value={resumeRecord.location} />
-          <ContactDetail label="Website" value={resumeRecord.website} href={`https://${resumeRecord.website}`} last />
-        </section>
-        <p className="px-3 pt-3 text-[0.73rem] leading-5 text-[#8b8b92]">Say hello, talk about a project, or keep in touch.</p>
-      </main>
+        <main className="pt-3">
+          <div role="status" aria-live="polite" aria-atomic="true" className="min-h-7 px-2 pb-2 text-[0.75rem] text-white/90">{copyFeedback}</div>
+          <section aria-label="Contact details" className="glass-surface overflow-hidden rounded-[1.4rem] border bg-black/15">
+            <ContactDetail label="Email" value={resumeRecord.email} href={`mailto:${resumeRecord.email}`} onCopy={() => void copyDetail("Email", resumeRecord.email)} />
+            <ContactDetail label="Phone" value={resumeRecord.phone} href={`tel:${resumeRecord.phone.replace(/[^\d+]/g, "")}`} onCopy={() => void copyDetail("Phone", resumeRecord.phone)} />
+            <ContactDetail label="Location" value={resumeRecord.location} />
+            <ContactDetail label="Website" value={resumeRecord.website} href={`https://${resumeRecord.website}`} last />
+          </section>
+        </main>
+      </div>
     </div>
   );
 }
@@ -87,15 +88,15 @@ function ContactDetail({ label, value, href, onCopy, last = false }: {
   last?: boolean;
 }) {
   return (
-    <div className={`ml-4 flex min-h-[4.5rem] items-center gap-2 pr-2 ${last ? "" : "border-b border-[#ececf0]"}`}>
+    <div className={`ml-4 flex min-h-[4.5rem] items-center gap-2 pr-2 ${last ? "" : "border-b border-white/15"}`}>
       <div className="min-w-0 flex-1 py-3">
-        <p className="mb-1 text-[0.7rem] font-medium text-[#8b8b92]">{label}</p>
+        <p className="mb-1 text-[0.7rem] text-white/65">{label}</p>
         {href ? (
-          <a href={href} target={href.startsWith("https:") ? "_blank" : undefined} rel={href.startsWith("https:") ? "noreferrer" : undefined} className="select-text break-all text-[0.88rem] font-medium text-[#007aff] hover:underline">{value}</a>
-        ) : <p className="text-[0.88rem] font-medium text-[#25252c]">{value}</p>}
+          <a href={href} target={href.startsWith("https:") ? "_blank" : undefined} rel={href.startsWith("https:") ? "noreferrer" : undefined} className="select-text break-all rounded-sm text-[0.88rem] font-medium text-white hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/80">{value}</a>
+        ) : <p className="text-[0.88rem] font-medium text-white">{value}</p>}
       </div>
       {onCopy ? (
-        <button type="button" onClick={onCopy} aria-label={`Copy ${label.toLowerCase()}`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#92929a] transition-colors hover:bg-[#f2f2f7] hover:text-[#007aff]">
+        <button type="button" onClick={onCopy} aria-label={`Copy ${label.toLowerCase()}`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/80">
           <ContactIcon name="copy" />
         </button>
       ) : null}

@@ -1,9 +1,10 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import Image from "next/image";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { AppHeader } from "@/components/apps/AppNavigation";
+import { AppWallpaper } from "@/components/apps/AppWallpaper";
 import { experienceScreens } from "@/data/experienceScreens";
 import { resumeRecord } from "@/data/resume";
 import { useReducedMotionPreference } from "@/hooks/useReducedMotionPreference";
@@ -14,7 +15,14 @@ const honours = school.bullets[0].split(" | ");
 const academicDetails = school.bullets[1].split(" | ");
 const tabs = ["Overview", "Honours"] as const;
 type Tab = (typeof tabs)[number];
-const honourMarks = ["1 of 1", "Lloyd", "AIME", "5×"];
+
+function entryMotion(reducedMotion: boolean, index = 0) {
+  return {
+    initial: { opacity: reducedMotion ? 1 : 0, y: reducedMotion ? 0 : 5 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: reducedMotion ? 0 : 0.28, delay: reducedMotion ? 0 : index * 0.035, ease: [0.22, 1, 0.36, 1] as const },
+  };
+}
 
 export function EducationApp() {
   const [activeTab, setActiveTab] = useState<Tab>("Overview");
@@ -34,30 +42,33 @@ export function EducationApp() {
 
   return (
     <div className={styles.app} data-reduced-motion={reducedMotion || undefined}>
-      <AppHeader title="Education" trailing={<JournalIcon />} />
+      <AppWallpaper src="/experiences/waterloo_bg.jpg" />
+      <AppHeader title="Education" />
       <div className={styles.navigation}>
-        <span className={styles.journalLabel}>The student journal</span>
-        <div className={styles.tabs} role="tablist" aria-label="Education sections">
-          {tabs.map((tab, index) => (
-            <button
-              key={tab}
-              ref={(element) => { tabRefs.current[index] = element; }}
-              id={`${id}-${tab}-tab`}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === tab}
-              aria-controls={`${id}-${tab}-panel`}
-              tabIndex={activeTab === tab ? 0 : -1}
-              onClick={() => setActiveTab(tab)}
-              onKeyDown={(event) => handleTabKey(event, index)}
-              className={styles.tab}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
+        <LayoutGroup id={`${id}-education-tabs`}>
+          <div className={styles.tabs} role="tablist" aria-label="Education sections">
+            {tabs.map((tab, index) => (
+              <motion.button
+                key={tab}
+                ref={(element) => { tabRefs.current[index] = element; }}
+                id={`${id}-${tab}-tab`}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab}
+                aria-controls={`${id}-${tab}-panel`}
+                tabIndex={activeTab === tab ? 0 : -1}
+                onClick={() => setActiveTab(tab)}
+                onKeyDown={(event) => handleTabKey(event, index)}
+                whileTap={reducedMotion ? undefined : { scale: 0.98 }}
+                className={styles.tab}
+              >
+                {activeTab === tab ? <motion.span layoutId={reducedMotion ? undefined : "selected-tab"} className={styles.selectedTab} transition={reducedMotion ? { duration: 0 } : { type: "spring", stiffness: 440, damping: 36 }} aria-hidden="true" /> : null}
+                <span className={styles.tabLabel}>{tab}</span>
+              </motion.button>
+            ))}
+          </div>
+        </LayoutGroup>
       </div>
-
       <div className={styles.pages}>
         <AnimatePresence initial={false} mode="wait">
           <motion.article
@@ -66,13 +77,13 @@ export function EducationApp() {
             role="tabpanel"
             aria-labelledby={`${id}-${activeTab}-tab`}
             tabIndex={0}
-            initial={{ opacity: 0, y: reducedMotion ? 0 : 5 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: reducedMotion ? 0 : 0.15 }}
+            initial={{ opacity: reducedMotion ? 1 : 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: reducedMotion ? 1 : 0 }}
+            transition={{ duration: reducedMotion ? 0 : 0.14 }}
             className={styles.page}
           >
-            {activeTab === "Overview" ? <Overview /> : <Honours />}
+            {activeTab === "Overview" ? <Overview reducedMotion={reducedMotion} /> : <Honours reducedMotion={reducedMotion} />}
           </motion.article>
         </AnimatePresence>
       </div>
@@ -80,80 +91,59 @@ export function EducationApp() {
   );
 }
 
-function Overview() {
+function Overview({ reducedMotion }: { reducedMotion: boolean }) {
   return (
     <>
-      <header className={styles.titleBlock}>
-        <p className={styles.eyebrow}>University of</p>
-        <h1 className={styles.university}>Waterloo<span aria-hidden="true">.</span></h1>
-        <div className={styles.titleRule}><span>Engineering</span><span>Co-op</span></div>
+      <header className={styles.schoolHeader}>
+        <Image src={school.iconSrc} alt="University of Waterloo crest" width={56} height={56} className={styles.crest} />
+        <div><p className={styles.eyebrow}>University of</p><h1>Waterloo</h1></div>
       </header>
-
-      <section className={styles.studentRecord} aria-label="Student record">
-        <div className={styles.recordTexture} aria-hidden="true" />
-        <div className={styles.recordBody}>
-          <div className={styles.recordTop}>
-            <span>Student record</span>
-            <Image src={school.iconSrc} alt="University of Waterloo crest" width={38} height={38} className={styles.crest} />
-          </div>
-          <h2 className={styles.studentName}>{resumeRecord.name}</h2>
+      <motion.section {...entryMotion(reducedMotion)} className={styles.studentCard} aria-label="Student information">
+        <div className={styles.studentBody}>
+          <p className={styles.eyebrow}>Engineering · Co-op</p>
+          <h2>{resumeRecord.name}</h2>
           <p className={styles.degree}>{school.role}</p>
           <p className={styles.studyDates}>{school.date}</p>
         </div>
-        <div className={styles.recordFooter}>
-          <div><span className={styles.statLabel}>Academic standing</span><p><strong>{academicDetails[0].replace(" GPA", "")}</strong><span>GPA</span></p></div>
-          <div className={styles.recordField}><span className={styles.statLabel}>Program</span><p>Systems Design<br />Engineering</p></div>
+        <div className={styles.studentFooter}>
+          <div><span className={styles.statLabel}>GPA</span><strong>{academicDetails[0].replace(" GPA", "")}</strong></div>
+          <div className={styles.program}><span className={styles.statLabel}>Program</span><p>Systems Design<br />Engineering</p></div>
         </div>
-      </section>
-
-      <section className={styles.fieldNote}>
-        <h2><span aria-hidden="true">↳</span> Why systems design?</h2>
+      </motion.section>
+      <motion.section {...entryMotion(reducedMotion, 1)} className={styles.about}>
+        <h2>Why systems design?</h2>
         <p>{school.description}</p>
         <div className={styles.disciplines} aria-label="Areas of study">
           {["Software", "Systems", "Hardware", "Product"].map((topic) => <span key={topic}>{topic}</span>)}
         </div>
-      </section>
-      <p className={styles.pageFooter}>Learning across disciplines.</p>
+      </motion.section>
     </>
   );
 }
 
-function Honours() {
+function Honours({ reducedMotion }: { reducedMotion: boolean }) {
   return (
     <>
-      <header className={styles.titleBlock}>
-        <p className={styles.eyebrow}>The highlights</p>
-        <h1 className={styles.sectionTitle}>Honours &<br /><em>explorations.</em></h1>
-        <p className={styles.introduction}>Scholarships, mathematics, and a little competition.</p>
-      </header>
-
+      <header className={styles.titleBlock}><p className={styles.eyebrow}>Achievements</p><h1>Honours & awards</h1></header>
       <section aria-label="Honours and awards">
         <ul className={styles.honoursGrid}>
           {honours.map((honour, index) => (
-            <li className={styles.honour} key={honour}>
-              <span className={styles.honourCorner} aria-hidden="true">✦</span>
-              <span className={styles.honourMark} aria-hidden="true">{honourMarks[index]}</span>
-              <p>{honour}</p>
-            </li>
+            <motion.li {...entryMotion(reducedMotion, index)} className={styles.honour} key={honour}>
+              <AwardIcon /><p>{honour}</p>
+            </motion.li>
           ))}
         </ul>
       </section>
-
-      <section className={styles.competitions}>
-        <div className={styles.sectionHeading}><h2>Beyond the classroom</h2><span>Competitions</span></div>
+      <motion.section {...entryMotion(reducedMotion, 4)} className={styles.competitions}>
+        <h2>Competitions</h2>
         <ul>
-          {academicDetails.slice(1).map((detail, index) => (
-            <li key={detail}>
-              <span className={styles.entryNumber} aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-              <span>{detail.replace("Competitions: ", "")}</span>
-            </li>
-          ))}
+          {academicDetails.slice(1).map((detail) => <li key={detail}><span aria-hidden="true" className={styles.bullet} /><span>{detail.replace("Competitions: ", "")}</span></li>)}
         </ul>
-      </section>
+      </motion.section>
     </>
   );
 }
 
-function JournalIcon() {
-  return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm1 0v18M10 8h6M10 12h6M10 16h3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+function AwardIcon() {
+  return <svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="5" /><path d="m8 12-2 9 6-3 6 3-2-9M10 8l1.5 1.5L14 6.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
