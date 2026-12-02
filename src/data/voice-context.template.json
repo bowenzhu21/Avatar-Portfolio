@@ -23,7 +23,8 @@
       "Invented team sizes",
       "Invented technologies",
       "Invented impact claims",
-      "Describing an incoming role as completed work or inventing achievements for it"
+      "Describing an incoming role as completed work or inventing achievements for it",
+      "Inferring, naming, or confirming the company behind the Stealth experience; refer to it only as Stealth or a stealth startup"
     ]
   },
   "projects": {
@@ -1284,11 +1285,11 @@
         }
       ]
     },
-    "hippos-exoskeleton": {
-      "title": "Hippos Exoskeleton",
-      "one_liner": "At Hippos Exoskeleton, I built a real-time biomechanical system connecting wearable sensors to backend and frontend tooling.",
-      "full_summary": "At Hippos Exoskeleton, I worked on a real-time biomechanical system that connected wearable sensors to a backend and frontend dashboard. The pipeline streamed motion data, processed it continuously, and visualized joint angles in real time across hardware, backend, and client layers.",
-      "company_or_program": "Hippos Exoskeleton",
+    "stealth": {
+      "title": "Stealth",
+      "one_liner": "At a stealth startup, I built a real-time biomechanical system connecting wearable sensors to backend and frontend tooling.",
+      "full_summary": "At a stealth startup, I worked on a real-time biomechanical system that connected wearable sensors to a backend and frontend dashboard. The pipeline streamed motion data, processed it continuously, and visualized joint angles in real time across hardware, backend, and client layers.",
+      "company_or_program": "Stealth",
       "your_role": "Software Engineer Intern",
       "scope": [
         "Worked across BLE communication, firmware integration, backend APIs, and frontend visualization.",
@@ -1311,11 +1312,11 @@
       "faq": [
         {
           "question_patterns": [
-            "tell me about hippos",
-            "what did you do at hippos",
-            "explain your hippos internship"
+            "tell me about stealth",
+            "what did you do at the stealth startup",
+            "explain your stealth internship"
           ],
-          "answer": "At Hippos, I worked on a real-time biomechanical pipeline linking wearable sensors, backend APIs, and a frontend dashboard for live joint-angle tracking."
+          "answer": "At a stealth startup, I worked on a real-time biomechanical pipeline linking wearable sensors, backend APIs, and a frontend dashboard for live joint-angle tracking."
         }
       ]
     },
@@ -1634,9 +1635,9 @@
       {
         "between": [
           "elbow-exo",
-          "hippos-exoskeleton"
+          "stealth"
         ],
-        "answer": "Elbow Exo is my project around real-time elbow-angle estimation with IMUs, while Hippos was professional experience building a broader biomechanical pipeline from wearable sensors to backend and frontend systems."
+        "answer": "Elbow Exo is my project around real-time elbow-angle estimation with IMUs, while my work at a stealth startup involved building a broader biomechanical pipeline from wearable sensors to backend and frontend systems."
       },
       {
         "between": [
@@ -1712,7 +1713,7 @@
           "what projects involve real time systems",
           "what projects are low latency"
         ],
-        "answer": "FlightDeck shows bounded stream processing and telemetry replay. Aura Dev, Elbow Exo, and Kronos add live interaction, sensing, and rendering, while my Hippos, Momenta, and HeyGen work adds professional systems experience."
+        "answer": "FlightDeck shows bounded stream processing and telemetry replay. Aura Dev, Elbow Exo, and Kronos add live interaction, sensing, and rendering, while my work at a stealth startup, Momenta, and HeyGen adds professional systems experience."
       },
       {
         "question_patterns": [
@@ -1728,7 +1729,7 @@
           "what internships have you done",
           "tell me about your experience"
         ],
-        "answer": "I’m incoming at Stripe on Radar AI/ML Infrastructure for January to May 2027. My past experience includes HeyGen, Hippos Exoskeleton, Momenta, and JMA Consulting, across AI, backend, streaming, and software-hardware systems."
+        "answer": "I’m incoming at Stripe on Radar AI/ML Infrastructure for January to May 2027. My past experience includes HeyGen, Stealth, Momenta, and JMA Consulting, across AI, backend, streaming, and software-hardware systems."
       },
       {
         "question_patterns": [
@@ -1751,7 +1752,7 @@
           "what projects are related to fitness",
           "what work relates to movement"
         ],
-        "answer": "GymBro is the most direct fitness product, and Elbow Exo plus my Hippos experience connect strongly to movement, biomechanics, and wearable systems."
+        "answer": "GymBro is the most direct fitness product, and Elbow Exo plus my experience at a stealth startup connect strongly to movement, biomechanics, and wearable systems."
       }
     ]
   }

@@ -273,7 +273,7 @@ export const portfolioEntities: PortfolioEntity[] = [
         summary: "Prototype testing ideas, safety considerations, and iteration criteria.",
       },
     ],
-    relatedItems: ["hippos-exoskeleton", "school", "gymbro"],
+    relatedItems: ["stealth", "school", "gymbro"],
   },
   {
     id: "gymbro",
@@ -517,11 +517,11 @@ export const portfolioEntities: PortfolioEntity[] = [
     relatedItems: ["matrix", "adapt-ui", "contact"],
   },
   {
-    id: "hippos-exoskeleton",
-    title: "Hippos Exoskeleton",
+    id: "stealth",
+    title: "Stealth",
     type: "experience",
-    route: "/experience/hippos-exoskeleton",
-    aliases: ["hippos exoskeleton", "hippos", "exoskeleton company", "robotics experience"],
+    route: "/experience/stealth",
+    aliases: ["stealth", "stealth startup", "stealth experience", "robotics experience"],
     shortSummary:
       "Hands-on robotics experience involving assistive hardware concepts, prototyping, and practical engineering constraints.",
     technicalSummary:
@@ -661,7 +661,7 @@ export const portfolioEntities: PortfolioEntity[] = [
         summary: "Foundational technical and teamwork capabilities developed through school.",
       },
     ],
-    relatedItems: ["elbow-exo", "hippos-exoskeleton", "gymbro"],
+    relatedItems: ["elbow-exo", "stealth", "gymbro"],
   },
   {
     id: "resume",

@@ -63,7 +63,7 @@ const appNavigationTargets: AppNavigationTarget[] = [
       /\b(open|show)\s+(the\s+)?experience folder\b/i,
       /^experience$/i,
     ],
-    followUpSuggestions: ["Open HeyGen", "Open Momenta", "Open Hippos Exoskeleton"],
+    followUpSuggestions: ["Open HeyGen", "Open Momenta", "Open Stealth"],
   },
   {
     route: "/primitives",

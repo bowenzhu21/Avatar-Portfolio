@@ -111,7 +111,7 @@ const entityIconMap: Partial<Record<string, string>> = {
   gymbro: "/icons/gymbro.png",
   stripe: "/icons/stripe.svg",
   heygen: "/icons/heygen.jpeg",
-  "hippos-exoskeleton": "/icons/hippos.jpeg",
+  stealth: "/icons/stealth.svg",
   momenta: "/icons/momenta.jpeg",
   "jma-consulting": "/icons/jma.jpeg",
   photos: "/icons/photos.png",
@@ -692,8 +692,8 @@ export function PortfolioRouteView({ route }: PortfolioRouteViewProps) {
                 <ExperienceApp key="stripe" screenId="stripe" />
               ) : visibleEntity.id === "heygen" ? (
                 <ExperienceApp screenId="heygen" />
-              ) : visibleEntity.id === "hippos-exoskeleton" ? (
-                <ExperienceApp screenId="hippos-exoskeleton" />
+              ) : visibleEntity.id === "stealth" ? (
+                <ExperienceApp screenId="stealth" />
               ) : visibleEntity.id === "momenta" ? (
                 <ExperienceApp screenId="momenta" />
               ) : visibleEntity.id === "jma-consulting" ? (

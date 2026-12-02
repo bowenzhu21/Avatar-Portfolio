@@ -27,6 +27,7 @@ function buildPortfolioChatContext(transcript: string) {
   });
 
   return {
+    globalRules: knowledge.globalRules,
     persona: {
       name: knowledge.persona.name,
       shortIntro: knowledge.persona.short_intro,

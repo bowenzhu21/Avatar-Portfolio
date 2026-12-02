@@ -47,16 +47,16 @@ export const experienceScreens: Record<string, ExperienceScreenRecord> = {
     description: heygenExperience.summary,
     bullets: heygenExperience.bullets,
   },
-  "hippos-exoskeleton": {
-    id: "hippos-exoskeleton",
-    title: "Hippos Exoskeleton",
+  stealth: {
+    id: "stealth",
+    title: "Stealth",
     role: "Software Engineer Intern",
     date: "Sep. 2025 - Dec. 2025",
     location: "San Francisco, CA",
-    iconSrc: "/icons/hippos.jpeg",
+    iconSrc: "/icons/stealth.svg",
     background:
       "radial-gradient(circle at 16% 12%, rgba(255,255,255,0.44), transparent 28%), radial-gradient(circle at 84% 20%, rgba(171,191,228,0.34), transparent 30%), linear-gradient(180deg, rgba(235,241,250,0.98) 0%, rgba(206,219,239,0.97) 44%, rgba(178,194,223,0.96) 100%)",
-    backgroundImageSrc: "/experiences/hippos_bg.jpg",
+    backgroundImageSrc: "/experiences/stealth_bg.jpg",
     accent: "#8fa8d8",
     textTone: "light",
     bullets: [
