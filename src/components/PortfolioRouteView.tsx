@@ -1,11 +1,13 @@
 "use client";
 
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "framer-motion";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import type { Route } from "next";
 import clsx from "clsx";
+import { PhoneIconButton, PhoneZoomSurface } from "@/components/PhoneZoomSurface";
+import type { PhoneIconOrigin } from "@/utils/phone-motion";
 import { ExperienceApp } from "@/components/experience/ExperienceApp";
 import { ContactApp } from "@/components/other/ContactApp";
 import { MessagesApp } from "@/components/other/MessagesApp";
@@ -34,6 +36,7 @@ import type {
   MessagesChatResponse,
   PhoneApp,
   PhoneCallMode,
+  PhoneScreenState,
   PortfolioEntity,
 } from "@/types";
 
@@ -41,31 +44,47 @@ interface PortfolioRouteViewProps {
   route: string;
 }
 
-function PhoneScreenTransition({ children }: { children: React.ReactNode }) {
+function PhoneScreenTransition({ children, folder, ...zoomProps }: {
+  children: React.ReactNode;
+  folder: boolean;
+  viewportRef: React.RefObject<HTMLDivElement | null>;
+  origin?: PhoneIconOrigin;
+  returnOrigin: (destination: PhoneScreenState) => PhoneIconOrigin | undefined;
+}) {
   const isPresent = useIsPresent();
-  const reduceMotion = useReducedMotion();
+  const reducedMotion = useReducedMotion();
+  const className = "absolute inset-0 z-10 flex min-h-0 flex-col overflow-hidden rounded-[2.5rem]";
+
+  if (!folder) {
+    return <PhoneZoomSurface {...zoomProps} className={className} style={wallpaperStyle}>{children}</PhoneZoomSurface>;
+  }
 
   return (
     <motion.div
-      initial={reduceMotion ? false : { opacity: 0, scale: 0.965, y: 10 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={{
-        opacity: 0,
-        scale: reduceMotion ? 1 : 0.985,
-        y: reduceMotion ? 0 : -4,
-        transition: { duration: reduceMotion ? 0 : 0.14, ease: "easeIn" },
-      }}
-      transition={reduceMotion ? { duration: 0 } : {
-        type: "spring", stiffness: 360, damping: 34, mass: 0.9,
-        opacity: { duration: 0.2, ease: "easeOut" },
-      }}
+      initial={{ opacity: reducedMotion ? 1 : 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: reducedMotion ? 0 : 0.2 }}
       inert={!isPresent}
       aria-hidden={!isPresent || undefined}
-      className="absolute inset-0 flex min-h-0 flex-col"
-      style={{ transformOrigin: "50% 40%", pointerEvents: isPresent ? "auto" : "none" }}
+      className={className}
+      style={{ pointerEvents: isPresent ? "auto" : "none" }}
     >
       {children}
     </motion.div>
+  );
+}
+
+function PhoneStatusBar({ timeLabel }: { timeLabel: string }) {
+  return (
+    <div className="flex shrink-0 items-center justify-between px-7 pb-4 pt-4 text-[14px] font-semibold text-white">
+      <span>{timeLabel}</span>
+      <div className="mr-[-0.5rem] flex items-center text-[12px] text-white/92">
+        <Image src="/airplane_mode.png" alt="Airplane mode" width={18} height={18} className="h-[18px] w-[15px] object-contain" />
+        <Image src="/wifi.png" alt="Wi-Fi" width={20} height={15} className="ml-[0.32rem] h-[15px] w-[20px] object-contain" />
+        <Image src="/battery.png" alt="Battery" width={36} height={35} className="h-[20px] w-[32px] object-contain" />
+      </div>
+    </div>
   );
 }
 
@@ -251,10 +270,70 @@ function usePacificTime() {
 
 export function PortfolioRouteView({ route }: PortfolioRouteViewProps) {
   const router = useRouter();
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const homeRef = useRef<HTMLDivElement>(null);
+  const launchOrigins = useRef(new Map<string, PhoneIconOrigin>());
+  const homeOrigins = useRef(new Map<string, PhoneIconOrigin>());
+
+  function readIconOrigin(button: HTMLElement, layoutOnly = false): PhoneIconOrigin | undefined {
+    const viewport = viewportRef.current?.getBoundingClientRect();
+    const iconElement = button.querySelector<HTMLElement>("[data-phone-icon]");
+    const icon = iconElement?.getBoundingClientRect();
+    if (!viewport?.width || !viewport.height || !icon) return;
+    if (layoutOnly && iconElement) {
+      let left = 0;
+      let top = 0;
+      let node: HTMLElement | null = iconElement;
+      while (node && node !== viewportRef.current) {
+        left += node.offsetLeft;
+        top += node.offsetTop;
+        node = node.offsetParent as HTMLElement | null;
+      }
+      return {
+        x: (left + iconElement.offsetWidth / 2) / viewport.width,
+        y: (top + iconElement.offsetHeight / 2) / viewport.height,
+        width: iconElement.offsetWidth / viewport.width,
+        height: iconElement.offsetHeight / viewport.height,
+      };
+    }
+    return {
+      x: (icon.left + icon.width / 2 - viewport.left) / viewport.width,
+      y: (icon.top + icon.height / 2 - viewport.top) / viewport.height,
+      width: icon.width / viewport.width,
+      height: icon.height / viewport.height,
+    };
+  }
+
+  useLayoutEffect(() => {
+    function measureHome() {
+      homeRef.current?.querySelectorAll<HTMLElement>("[data-phone-target]").forEach((button) => {
+        const origin = readIconOrigin(button, true);
+        if (origin) homeOrigins.current.set(button.dataset.phoneTarget!, origin);
+      });
+    }
+    measureHome();
+    const observer = new ResizeObserver(measureHome);
+    if (viewportRef.current) observer.observe(viewportRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  function captureLaunch(event: React.MouseEvent<HTMLDivElement>) {
+    const button = (event.target as HTMLElement).closest<HTMLElement>("[data-phone-target]");
+    if (!button) return;
+    const origin = readIconOrigin(button);
+    if (origin) launchOrigins.current.set(button.dataset.phoneTarget!, origin);
+  }
   const entity = getEntityByRoute(route);
   const storedPhoneScreen = usePortfolioStore((state) => state.phoneScreen);
   const activeRoute = usePortfolioStore((state) => state.activeRoute);
   const phoneScreen = resolvePhoneScreen(route, activeRoute, storedPhoneScreen);
+  const previousScreen = useRef(phoneScreen);
+  const lastApp = useRef(phoneScreen.app);
+  const returningToFolder = phoneScreen.view === "list" && previousScreen.current.view === "detail" && previousScreen.current.app === phoneScreen.app;
+  useLayoutEffect(() => {
+    previousScreen.current = phoneScreen;
+    if (phoneScreen.view !== "home") lastApp.current = phoneScreen.app;
+  }, [phoneScreen]);
   const setPhoneScreen = usePortfolioStore((state) => state.setPhoneScreen);
   const setActiveEntity = usePortfolioStore((state) => state.setActiveEntity);
   const setActiveRoute = usePortfolioStore((state) => state.setActiveRoute);
@@ -481,14 +560,33 @@ export function PortfolioRouteView({ route }: PortfolioRouteViewProps) {
     />
   );
 
+  const motionKey = phoneScreen.entityId ?? phoneScreen.app;
+  const launchOrigin = launchOrigins.current.get(motionKey) ?? homeOrigins.current.get(phoneScreen.app);
+  function returnOrigin(destination: PhoneScreenState) {
+    if (destination.view === "home") return homeOrigins.current.get(phoneScreen.app);
+    if (destination.view === "list" && destination.app === phoneScreen.app) return launchOrigins.current.get(motionKey);
+    return undefined;
+  }
+
+  function restoreHomeFocus() {
+    if (phoneScreen.view !== "home") return;
+    const focused = document.activeElement;
+    if (focused && focused !== document.body && !viewportRef.current?.contains(focused) && focused.getAttribute("aria-label") !== "Go to iPhone home screen") return;
+    homeRef.current?.querySelector<HTMLButtonElement>(`[data-phone-target="${lastApp.current}"]`)?.focus({ preventScroll: true });
+  }
+
   const showTopBar = phoneScreen.view !== "detail";
   const clipScreenShell = phoneScreen.view !== "home";
   const parent = getPhoneParent(phoneScreen);
 
   return (
-    <div className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-[2.5rem]" style={wallpaperStyle}>
-      <AnimatePresence mode="sync">
-        <PhoneScreenTransition key={currentScreenKey}>
+    <div ref={viewportRef} onClickCapture={captureLaunch} className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-[2.5rem]" style={wallpaperStyle}>
+      <div ref={homeRef} inert={phoneScreen.view !== "home"} aria-hidden={phoneScreen.view !== "home" || undefined} className="absolute inset-0 flex min-h-0 flex-col">
+        <PhoneStatusBar timeLabel={timeLabel} />
+        {homeScreen}
+      </div>
+      <AnimatePresence mode="sync" initial={false} custom={phoneScreen} onExitComplete={restoreHomeFocus}>
+        {phoneScreen.view !== "home" ? <PhoneScreenTransition key={currentScreenKey} folder={phoneScreen.view === "list"} viewportRef={viewportRef} origin={launchOrigin} returnOrigin={returnOrigin}>
           {parent ? (
             <nav aria-label="Portfolio navigation" className="shrink-0 bg-black/15 px-5 pb-1 pt-3">
               <button
@@ -502,36 +600,7 @@ export function PortfolioRouteView({ route }: PortfolioRouteViewProps) {
               </button>
             </nav>
           ) : null}
-          {showTopBar ? (
-            <div className="flex shrink-0 items-center justify-between px-7 pb-4 pt-4 text-[14px] font-semibold text-white">
-              <div>
-                <span>{timeLabel}</span>
-              </div>
-              <div className="mr-[-0.5rem] flex items-center text-[12px] text-white/92">
-                <Image
-                  src="/airplane_mode.png"
-                  alt="Airplane mode"
-                  width={18}
-                  height={18}
-                  className="h-[18px] w-[15px] object-contain"
-                />
-                <Image
-                  src="/wifi.png"
-                  alt="Wi-Fi"
-                  width={20}
-                  height={15}
-                  className="ml-[0.32rem] h-[15px] w-[20px] object-contain"
-                />
-                <Image
-                  src="/battery.png"
-                  alt="Battery"
-                  width={36}
-                  height={35}
-                  className="ml-[0rem] h-[20px] w-[32px] object-contain"
-                />
-              </div>
-            </div>
-          ) : null}
+          {showTopBar ? <PhoneStatusBar timeLabel={timeLabel} /> : null}
 
           <div
             className={clsx(
@@ -539,9 +608,7 @@ export function PortfolioRouteView({ route }: PortfolioRouteViewProps) {
               clipScreenShell ? "overflow-hidden rounded-[2.35rem]" : null,
             )}
           >
-            {phoneScreen.view === "home" ? (
-              homeScreen
-            ) : phoneScreen.app === "phone" ? (
+            {phoneScreen.app === "phone" ? (
               <PhoneAppScreen
                 initialContactId={phoneScreen.contactId}
                 initialCallMode={phoneScreen.callMode}
@@ -569,11 +636,11 @@ export function PortfolioRouteView({ route }: PortfolioRouteViewProps) {
               phoneScreen.app === "primitives" ||
               phoneScreen.app === "experience" ? (
                 <div className="relative h-full overflow-hidden rounded-[2rem]">
-                  <div aria-hidden="true" inert className="pointer-events-none absolute inset-0 scale-[1.035] blur-[14px] brightness-[0.72]">
-                    {homeScreen}
-                  </div>
-                  <div className="absolute inset-0 bg-black/14" />
+                  <div className="absolute inset-0 bg-black/15 backdrop-blur-[14px]" />
                   <FolderGrid
+                    viewportRef={viewportRef}
+                    origin={returningToFolder ? undefined : launchOrigin}
+                    returnOrigin={returnOrigin}
                     title={phoneScreen.title}
                     items={getItemsForApp(phoneScreen.app)}
                     onOpen={openEntity}
@@ -670,7 +737,7 @@ export function PortfolioRouteView({ route }: PortfolioRouteViewProps) {
               </div>
             )}
           </div>
-        </PhoneScreenTransition>
+        </PhoneScreenTransition> : null}
       </AnimatePresence>
     </div>
   );
@@ -716,9 +783,9 @@ function HomeScreen({
   onOpenSettings: () => void;
 }) {
   return (
-    <div className="flex h-full flex-col px-3 pb-4 pt-2">
+    <div className="flex min-h-0 flex-1 flex-col px-3 pb-4 pt-2">
       <div className="grid auto-rows-[64px] grid-cols-4 gap-x-3 gap-y-[1.45rem]">
-        <div className="glass-surface col-span-2 row-span-2 mx-auto w-[90%] rounded-[1.32rem] border bg-black/25 p-3">
+        <div data-phone-widget className="glass-surface col-span-2 row-span-2 mx-auto w-[90%] rounded-[1.32rem] border bg-black/25 p-3">
           <div className="flex h-full flex-col items-center justify-center text-center">
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/72">PT</p>
             <p className="mt-1 font-display text-[2.1rem] leading-none tracking-tight text-white">
@@ -729,7 +796,7 @@ function HomeScreen({
         </div>
 
         <div className="col-span-2 row-span-2 grid grid-cols-2 gap-x-2.5 gap-y-4">
-          <AppIcon label="Projects" tint="from-zinc-700 to-zinc-900" folder onClick={() => onOpenApp("projects")}>
+          <AppIcon target="projects" label="Projects" tint="from-zinc-700 to-zinc-900" folder onClick={() => onOpenApp("projects")}>
             {projectFolderItems.map((item) => (
               <MiniFolderTile key={item.id} iconSrc={getEntityIconSrc(item.id)} label={item.title}>
                 {item.title.slice(0, 1)}
@@ -737,7 +804,7 @@ function HomeScreen({
             ))}
           </AppIcon>
 
-          <AppIcon label="Experience" tint="from-zinc-700 to-zinc-900" folder onClick={() => onOpenApp("experience")}>
+          <AppIcon target="experience" label="Experience" tint="from-zinc-700 to-zinc-900" folder onClick={() => onOpenApp("experience")}>
             {experienceFolderItems.map((item) => (
               <MiniFolderTile key={item.id} iconSrc={getEntityIconSrc(item.id)} label={item.title}>
                 {item.title.slice(0, 1)}
@@ -745,7 +812,7 @@ function HomeScreen({
             ))}
           </AppIcon>
 
-          <AppIcon label="Gods' Hands" tint="from-zinc-700 to-zinc-900" folder onClick={() => onOpenApp("primitives")}>
+          <AppIcon target="primitives" label="Gods' Hands" tint="from-zinc-700 to-zinc-900" folder onClick={() => onOpenApp("primitives")}>
             {primitiveFolderItems.map((item) => (
               <MiniFolderTile key={item.id} iconSrc={getEntityIconSrc(item.id)} label={item.title}>
                 {item.title.slice(0, 1)}
@@ -758,6 +825,7 @@ function HomeScreen({
             .map((app) => (
               <AppIcon
                 key={app.app}
+                target={app.app}
                 label={app.label}
                 icon={app.icon}
                 iconSrc={app.iconSrc}
@@ -780,6 +848,7 @@ function HomeScreen({
             return (
               <AppIcon
                 key={app.app}
+                target={app.app}
                 label={app.label}
                 icon={app.icon}
                 iconSrc={app.iconSrc}
@@ -803,8 +872,8 @@ function HomeScreen({
             { label: "Safari", iconSrc: "/icons/safari.jpg", tint: "from-sky-400 to-blue-500", onClick: onOpenSafari },
             { label: "Settings", iconSrc: "/icons/settings.webp", tint: "from-zinc-300 to-zinc-500", onClick: onOpenSettings },
           ].map((dockItem) => (
-            <button key={dockItem.label} type="button" onClick={dockItem.onClick} className="text-center transition-transform duration-200 ease-out hover:scale-[1.035] active:scale-[0.94]">
-              <div
+            <PhoneIconButton key={dockItem.label} data-phone-target={dockItem.label.toLowerCase()} type="button" onClick={dockItem.onClick} className="text-center">
+              <div data-phone-icon
                 className={`mx-auto relative flex h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-[1.15rem] bg-gradient-to-br ${dockItem.tint} shadow-[0_16px_24px_rgba(0,0,0,0.2)]`}
               >
                 <Image
@@ -815,7 +884,7 @@ function HomeScreen({
                   sizes="56px"
                 />
               </div>
-            </button>
+            </PhoneIconButton>
           ))}
         </div>
       </div>
@@ -824,6 +893,7 @@ function HomeScreen({
 }
 
 function AppIcon({
+  target,
   label,
   icon,
   iconSrc,
@@ -834,6 +904,7 @@ function AppIcon({
   folder = false,
   children,
 }: {
+  target: string;
   label: string;
   icon?: string;
   iconSrc?: string;
@@ -845,13 +916,13 @@ function AppIcon({
   children?: React.ReactNode;
 }) {
   return (
-    <button type="button" onClick={onClick} className="text-center transition-transform duration-200 ease-out hover:scale-[1.035] active:scale-[0.94]">
+    <PhoneIconButton data-phone-target={target} type="button" onClick={onClick} className="text-center">
       {folder ? (
-        <div className="glass-surface mx-auto grid h-[54px] w-[54px] grid-cols-2 gap-[3px] rounded-[0.95rem] border bg-white/15 p-[5px]">
+        <div data-phone-icon className="glass-surface mx-auto grid h-[54px] w-[54px] grid-cols-2 gap-[3px] rounded-[0.95rem] border bg-white/15 p-[5px]">
           {children}
         </div>
       ) : (
-        <div
+        <div data-phone-icon
           className={`mx-auto relative flex h-[54px] w-[54px] items-center justify-center overflow-hidden rounded-[1rem] ${iconBackgroundClass ?? `bg-gradient-to-br ${tint}`} shadow-[0_16px_24px_rgba(0,0,0,0.22)]`}
         >
           {iconSrc ? (
@@ -870,7 +941,7 @@ function AppIcon({
       <p className="mx-auto mt-1.5 max-w-[76px] text-center text-[8px] font-medium leading-[1.05] text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">
         {label}
       </p>
-    </button>
+    </PhoneIconButton>
   );
 }
 
@@ -904,7 +975,7 @@ function DateWidget({
   day: string;
 }) {
   return (
-    <div className="glass-surface col-span-2 row-span-2 mx-auto w-[90%] rounded-[1.32rem] border bg-black/25 p-3">
+    <div data-phone-widget className="glass-surface col-span-2 row-span-2 mx-auto w-[90%] rounded-[1.32rem] border bg-black/25 p-3">
       <div className="flex h-full flex-col items-center justify-center text-center">
         <div className="flex items-center justify-center gap-2 text-[0.8rem] font-semibold">
           <span className="text-red-400">{weekday}</span>
@@ -918,12 +989,18 @@ function DateWidget({
 }
 
 function FolderGrid({
+  viewportRef,
+  origin,
+  returnOrigin,
   title,
   items,
   onOpen,
   getIconSrc,
   onClose,
 }: {
+  viewportRef: React.RefObject<HTMLDivElement | null>;
+  origin?: PhoneIconOrigin;
+  returnOrigin: (destination: PhoneScreenState) => PhoneIconOrigin | undefined;
   title: string;
   items: PortfolioEntity[];
   onOpen: (entity: PortfolioEntity) => void;
@@ -966,12 +1043,12 @@ function FolderGrid({
         </button>
       </div>
 
-      <div className="glass-surface-strong relative h-[340px] w-full max-w-[320px] rounded-[2rem] border bg-white/[0.16] px-3 py-5 sm:px-5">
+      <PhoneZoomSurface viewportRef={viewportRef} origin={origin} returnOrigin={returnOrigin} className="glass-surface-strong relative h-[340px] w-full max-w-[320px] rounded-[2rem] border bg-white/[0.16] px-3 py-5 sm:px-5">
         <div className="grid h-full grid-cols-3 grid-rows-3 gap-x-3 gap-y-4">
           {slots.map((item, index) =>
             item ? (
-              <button key={item.id} type="button" onClick={() => onOpen(item)} className="min-w-0 rounded-xl text-center transition-transform duration-200 ease-out hover:scale-[1.035] active:scale-[0.94] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
-                <div className="relative mx-auto h-[min(68px,17vw)] w-[min(68px,17vw)] overflow-hidden rounded-[1.15rem] bg-white shadow-[0_8px_18px_rgba(0,0,0,0.14)]">
+              <PhoneIconButton key={item.id} data-phone-target={item.id} type="button" onClick={() => onOpen(item)} className="min-w-0 rounded-xl text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                <div data-phone-icon className="relative mx-auto h-[min(68px,17vw)] w-[min(68px,17vw)] overflow-hidden rounded-[1.15rem] bg-white shadow-[0_8px_18px_rgba(0,0,0,0.14)]">
                   {getIconSrc(item.id) ? (
                     <Image
                       src={getIconSrc(item.id)!}
@@ -989,13 +1066,13 @@ function FolderGrid({
                 <p className="mt-2 truncate text-[0.62rem] min-[360px]:text-[0.7rem] font-medium leading-tight text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.28)]">
                   {item.title}
                 </p>
-              </button>
+              </PhoneIconButton>
             ) : (
               <div key={`empty-slot-${index}`} className="pointer-events-none" />
             ),
           )}
         </div>
-      </div>
+      </PhoneZoomSurface>
     </div>
   );
 }

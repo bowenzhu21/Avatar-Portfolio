@@ -23,6 +23,7 @@ function loadSource(filename) {
 }
 
 const { derivePhoneScreen, resolvePhoneScreen, createPhoneListScreen, getPhoneParent } = loadSource(path.join(root, "src/utils/phone.ts"));
+const { iconTransform } = loadSource(path.join(root, "src/utils/phone-motion.ts"));
 
 test("direct project and experience loads resolve before the Home store synchronizes", () => {
   const home = derivePhoneScreen({ route: "/" });
@@ -68,4 +69,35 @@ test("folder screens carry URLs and every detail has the correct parent", () => 
   }
   assert.equal(getPhoneParent(derivePhoneScreen({ route: "/" })), null);
   assert.equal(getPhoneParent(derivePhoneScreen({ route: "/phone" })), null);
+});
+
+test("a full-screen app collapses to its captured icon center and size", () => {
+  const origin = { x: 0.25, y: 0.15, width: 0.15, height: 0.075 };
+  const transform = iconTransform(origin,
+    { width: 400, height: 800 },
+    { left: 0, top: 0, width: 400, height: 800 });
+
+  // The 60 × 60 icon is centered at (100, 120) within the phone.
+  assert.deepEqual(transform, { x: -100, y: -280, scaleX: 0.15, scaleY: 0.075 });
+});
+
+test("a folder panel uses its own layout offset when expanding from an icon", () => {
+  const origin = { x: 0.75, y: 0.125, width: 0.15, height: 0.075 };
+  const transform = iconTransform(origin,
+    { width: 400, height: 800 },
+    { left: 40, top: 160, width: 320, height: 340 });
+
+  // The panel must reach the 60 × 60 icon centered at (300, 100),
+  // rather than treating its local center as the phone's center.
+  assert.deepEqual(transform, { x: 100, y: -230, scaleX: 0.1875, scaleY: 3 / 17 });
+});
+
+test("normalized icon origins preserve the target when the phone scales", () => {
+  const origin = { x: 0.25, y: 0.15, width: 0.15, height: 0.075 };
+  const transform = iconTransform(origin,
+    { width: 200, height: 400 },
+    { left: 0, top: 0, width: 200, height: 400 });
+
+  // Halving the phone gives a 30 × 30 icon centered at (50, 60).
+  assert.deepEqual(transform, { x: -50, y: -140, scaleX: 0.15, scaleY: 0.075 });
 });

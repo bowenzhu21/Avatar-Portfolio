@@ -1,0 +1,55 @@
+.screen {
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  min-height: 0;
+}
+
+.content {
+  height: 100%;
+  min-height: 0;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background: #000;
+  opacity: 0;
+}
+
+.screen[data-phone-waking="true"] .shade {
+  animation: screen-wake 500ms ease-out both;
+}
+
+.screen[data-phone-waking="true"] .content :global([data-phone-icon]) {
+  animation: icon-wake 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.screen[data-phone-waking="true"] .content :global([data-phone-widget]) {
+  animation: widget-wake 500ms ease-out both;
+}
+
+@keyframes screen-wake {
+  0%, 12% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes icon-wake {
+  0%, 18% { opacity: 0; transform: translateY(4px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes widget-wake {
+  0%, 12% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen[data-phone-waking="true"] .shade,
+  .screen[data-phone-waking="true"] .content :global([data-phone-icon]),
+  .screen[data-phone-waking="true"] .content :global([data-phone-widget]) {
+    animation: none;
+  }
+}

@@ -7,6 +7,8 @@ import clsx from "clsx";
 import { useRef } from "react";
 import { usePortfolioStore } from "@/store/usePortfolioStore";
 import { derivePhoneScreen, resolvePhoneScreen } from "@/utils/phone";
+import { PortfolioRouteView } from "@/components/PortfolioRouteView";
+import { PhonePowerOn } from "@/components/PhonePowerOn";
 
 interface RightSideCardProps {
   children: React.ReactNode;
@@ -21,6 +23,7 @@ export function RightSideCard({ children }: RightSideCardProps) {
   const activeRoute = usePortfolioStore((state) => state.activeRoute);
   const phoneScreen = resolvePhoneScreen(pathname, activeRoute, storedPhoneScreen);
   const showTopChrome = phoneScreen.view !== "detail";
+  const isPortfolioRoute = pathname === "/" || derivePhoneScreen({ route: pathname }).view !== "home";
 
   function navigateTo(route: string) {
     usePortfolioStore.setState({
@@ -89,7 +92,12 @@ export function RightSideCard({ children }: RightSideCardProps) {
                 className="isolate flex h-full flex-col overflow-hidden rounded-[2.5rem] bg-black"
                 style={{ clipPath: "inset(0 round 2.5rem)" }}
               >
-                <div className="min-h-0 flex-1">{children}</div>
+                <div className="min-h-0 flex-1">
+                  <PhonePowerOn>
+                    {isPortfolioRoute ? <PortfolioRouteView route={pathname} /> : null}
+                    {children}
+                  </PhonePowerOn>
+                </div>
               </div>
             </div>
             <div className="pointer-events-none absolute inset-x-0 bottom-2.5 z-30 flex justify-center">
