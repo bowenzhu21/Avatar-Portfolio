@@ -265,10 +265,10 @@ function SafariResultPage({ page, onOpenSource }: { page: SafariHistoryEntry; on
       </header>
       <div className="space-y-5 pt-5">
         {blocks.map((block, index) => block.type === "heading" ? (
-          <h2 key={`${block.type}-${index}`} className="text-[1rem] font-semibold tracking-[-0.025em]">{block.content}</h2>
+          <h2 key={`${block.type}-${index}`} className="text-[1rem] font-semibold tracking-[-0.025em]"><ReaderText text={block.content} /></h2>
         ) : block.type === "list" ? (
-          <ul key={`${block.type}-${index}`} className="space-y-2 pl-4 text-[0.88rem] leading-6 text-[#686874]">{block.items.map((item, itemIndex) => <li key={`${itemIndex}-${item}`} className="list-disc marker:text-[#b0b0bb]">{item}</li>)}</ul>
-        ) : <p key={`${block.type}-${index}`} className="whitespace-pre-line break-words text-[0.9rem] leading-7 text-[#686874]">{block.content}</p>)}
+          <ul key={`${block.type}-${index}`} className="space-y-2 pl-4 text-[0.88rem] leading-6 text-[#686874]">{block.items.map((item, itemIndex) => <li key={`${itemIndex}-${item}`} className="list-disc marker:text-[#b0b0bb]"><ReaderText text={item} /></li>)}</ul>
+        ) : <p key={`${block.type}-${index}`} className="whitespace-pre-line break-words text-[0.9rem] leading-7 text-[#686874]"><ReaderText text={block.content} /></p>)}
         {page.sources?.length ? (
           <section className="border-t border-[#e9e9ef] pt-5" aria-label="Sources">
             <h2 className="mb-3 text-[0.75rem] font-semibold text-[#a0a0ab]">Sources</h2>
@@ -311,4 +311,16 @@ function SafariIcon({ name, large = false }: { name: SafariIconName; large?: boo
       {name === "external" ? <><path d="M14 3h7v7M21 3 10 14M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5" /></> : null}
     </svg>
   );
+}
+
+function ReaderText({ text }: { text: string }) {
+  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, index) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return <strong key={index} className="font-semibold text-[#444451]">{part.slice(2, -2)}</strong>;
+    }
+    if (part.startsWith("`") && part.endsWith("`")) {
+      return <code key={index} className="rounded bg-[#f0f0f5] px-1 text-[0.85em]">{part.slice(1, -1)}</code>;
+    }
+    return part;
+  });
 }
