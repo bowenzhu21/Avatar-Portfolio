@@ -1,10 +1,11 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { allChatContacts, getChatContactById } from "@/data/chatContacts";
-import type { ChatContactId, MessagesChatMessage, MessagesChatResponse } from "@/types";
+import type { ChatContactId, MessagesChatMessage } from "@/types";
+import styles from "./MessagesApp.module.css";
 
 export type MessagesThreads = Record<ChatContactId, MessagesChatMessage[]>;
 
@@ -43,7 +44,7 @@ export function MessagesApp({
   error,
 }: MessagesAppProps) {
   const [draft, setDraft] = useState("");
-  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const reduceMotion = useReducedMotion() ?? false;
   const selectedContact = selectedContactId ? getChatContactById(selectedContactId) : null;
   const selectedMessages = selectedContactId ? threads[selectedContactId] ?? [] : [];
   const isSending = Boolean(selectedContactId && sendingContactId === selectedContactId);
@@ -66,45 +67,20 @@ export function MessagesApp({
     (left, right) => right.latestTimestamp - left.latestTimestamp,
   );
 
-  useEffect(() => {
-    if (!selectedContact || !scrollRef.current) {
-      return;
-    }
-
-    const frame = window.requestAnimationFrame(() => {
-      scrollRef.current?.scrollTo({
-        top: scrollRef.current.scrollHeight,
-        behavior: "smooth",
-      });
-    });
-
-    return () => window.cancelAnimationFrame(frame);
-  }, [selectedContact, selectedMessages]);
-
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-[2.45rem] bg-[#f6f6f8] text-[#111111]">
       <AnimatePresence mode="wait" initial={false}>
         {selectedContact ? (
           <motion.div
             key={`thread-${selectedContact.id}`}
-            initial={{ opacity: 0, x: 18 }}
+            initial={reduceMotion ? false : { opacity: 0, x: 18 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -18 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, x: reduceMotion ? 0 : -18 }}
+            transition={{ duration: reduceMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
             className="flex h-full min-h-0 flex-col"
           >
             <MessagesThreadHeader contactName={selectedContact.name} avatar={selectedContact.avatar} onBack={onCloseThread} />
-            <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto bg-[#ffffff] px-3 pb-4 pt-2">
-              <div className="pb-2 text-center text-[0.72rem] text-[#8b8b92]">
-                {formatThreadDay(selectedMessages[0]?.timestamp ?? Date.now())}
-              </div>
-              <div className="space-y-1.5">
-                {selectedMessages.map((message) => (
-                  <MessageBubble key={message.id} message={message} />
-                ))}
-                {isSending ? <TypingBubble /> : null}
-              </div>
-            </div>
+            <MessageHistory messages={selectedMessages} isSending={isSending} reduceMotion={reduceMotion} />
             <MessageComposer
               draft={draft}
               onChange={setDraft}
@@ -124,10 +100,10 @@ export function MessagesApp({
         ) : (
           <motion.div
             key="inbox"
-            initial={{ opacity: 0, x: -18 }}
+            initial={reduceMotion ? false : { opacity: 0, x: -18 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 18 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, x: reduceMotion ? 0 : 18 }}
+            transition={{ duration: reduceMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
             className="flex h-full min-h-0 flex-col bg-[#f6f6f8]"
           >
             <MessagesInbox
@@ -271,11 +247,59 @@ function MessagesThreadHeader({
   );
 }
 
-function MessageBubble({ message }: { message: MessagesChatMessage }) {
+function MessageHistory({
+  messages,
+  isSending,
+  reduceMotion,
+}: {
+  messages: MessagesChatMessage[];
+  isSending: boolean;
+  reduceMotion: boolean;
+}) {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const hasScrolled = useRef(false);
+
+  useEffect(() => {
+    const scroll = scrollRef.current;
+    if (!scroll) return;
+
+    // Open history already at its latest message; only new activity scrolls gently.
+    const behavior = reduceMotion || !hasScrolled.current ? "auto" : "smooth";
+    const frame = window.requestAnimationFrame(() => {
+      scroll.scrollTo({ top: scroll.scrollHeight, behavior });
+      hasScrolled.current = true;
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [messages, isSending, reduceMotion]);
+
+  return (
+    <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto bg-[#ffffff] px-3 pb-4 pt-2">
+      <div className="pb-2 text-center text-[0.72rem] text-[#8b8b92]">
+        {formatThreadDay(messages[0]?.timestamp ?? Date.now())}
+      </div>
+      <div className="space-y-1.5">
+        {/* A new thread mounts without replaying entrances for its saved history. */}
+        <AnimatePresence initial={false}>
+          {messages.map((message) => (
+            <MessageBubble key={message.id} message={message} reduceMotion={reduceMotion} />
+          ))}
+          {isSending ? <TypingBubble key="typing" reduceMotion={reduceMotion} /> : null}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+function MessageBubble({ message, reduceMotion }: { message: MessagesChatMessage; reduceMotion: boolean }) {
   const outgoing = message.sender === "user";
 
   return (
-    <div className={`flex ${outgoing ? "justify-end" : "justify-start"}`}>
+    <motion.div
+      initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: reduceMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+      className={`flex ${outgoing ? "justify-end" : "justify-start"}`}
+    >
       <div
         className={[
           "max-w-[78%] rounded-[1.45rem] px-3.5 py-2.5 text-[0.9rem] leading-5 shadow-[0_1px_0_rgba(0,0,0,0.04)]",
@@ -286,25 +310,33 @@ function MessageBubble({ message }: { message: MessagesChatMessage }) {
       >
         {message.text}
       </div>
-    </div>
+    </motion.div>
   );
 }
 
-function TypingBubble() {
+function TypingBubble({ reduceMotion }: { reduceMotion: boolean }) {
   return (
-    <div className="flex justify-start">
+    <motion.div
+      initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, transition: { duration: reduceMotion ? 0 : 0.12 } }}
+      transition={{ duration: reduceMotion ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+      className="flex justify-start"
+      role="status"
+    >
+      <span className="sr-only">Typing</span>
       <div className="rounded-[1.35rem] rounded-bl-[0.45rem] bg-[#e9e9eb] px-3 py-3">
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5" aria-hidden="true">
           {[0, 1, 2].map((index) => (
             <span
               key={index}
-              className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#8b8b92]"
-              style={{ animationDelay: `${index * 120}ms` }}
+              className={`${styles.typingDot} h-1.5 w-1.5 rounded-full bg-[#8b8b92]`}
+              style={{ animationDelay: `${index * 160}ms` }}
             />
           ))}
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 

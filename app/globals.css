@@ -58,8 +58,17 @@ textarea {
 }
 
 @layer components {
+  .glass-surface,
+  .glass-surface-strong,
+  .glass-surface-light {
+    --glass-pointer-x: 50%;
+    --glass-pointer-y: 50%;
+    --glass-reflection: 0;
+  }
+
   .glass-surface {
     background-image:
+      radial-gradient(180px circle at var(--glass-pointer-x) var(--glass-pointer-y), rgba(255, 255, 255, var(--glass-reflection)), transparent 72%),
       linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.035) 44%, rgba(255, 255, 255, 0.09));
     border-color: rgba(255, 255, 255, 0.3);
     box-shadow:
@@ -72,6 +81,7 @@ textarea {
 
   .glass-surface-strong {
     background-image:
+      radial-gradient(220px circle at var(--glass-pointer-x) var(--glass-pointer-y), rgba(255, 255, 255, var(--glass-reflection)), transparent 72%),
       radial-gradient(ellipse at 10% 0%, rgba(255, 255, 255, 0.2), transparent 58%),
       linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.045) 48%, rgba(255, 255, 255, 0.11));
     border-color: rgba(255, 255, 255, 0.36);
@@ -86,6 +96,7 @@ textarea {
 
   .glass-surface-light {
     background-image:
+      radial-gradient(180px circle at var(--glass-pointer-x) var(--glass-pointer-y), rgba(255, 255, 255, var(--glass-reflection)), transparent 72%),
       linear-gradient(135deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.26) 46%, rgba(255, 255, 255, 0.4));
     border-color: rgba(255, 255, 255, 0.62);
     box-shadow:

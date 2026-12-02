@@ -1,20 +1,66 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import Image from "next/image";
+import { useEffect, useRef, type PointerEvent } from "react";
 import { avatarConfig } from "@/config/avatar";
 import { useAvatarSpeech } from "@/hooks/useAvatarSpeech";
+import { useGlassReflections } from "@/hooks/useGlassReflections";
 import { usePortfolioStore } from "@/store/usePortfolioStore";
 
 export function AvatarStage() {
+  useGlassReflections();
   const { isSpeaking, audioLevel } = useAvatarSpeech();
   const reducedMotion = useReducedMotion();
+  const tiltEnabled = useRef(false);
+  const tiltX = useMotionValue(0);
+  const tiltY = useMotionValue(0);
+  const rotateX = useSpring(tiltX, { stiffness: 140, damping: 24, mass: 0.7 });
+  const rotateY = useSpring(tiltY, { stiffness: 140, damping: 24, mass: 0.7 });
   const latestUserUtterance = usePortfolioStore((state) => state.latestUserUtterance);
   const level = isSpeaking ? Math.max(audioLevel, 0.08) : 0;
   const footerLabel = latestUserUtterance ? `Latest prompt: ${latestUserUtterance}` : "";
 
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    function syncTilt() {
+      tiltEnabled.current = media.matches;
+      if (!media.matches) {
+        tiltX.set(0);
+        tiltY.set(0);
+        rotateX.jump(0);
+        rotateY.jump(0);
+      }
+    }
+    function settleTilt() {
+      tiltX.set(0);
+      tiltY.set(0);
+    }
+    syncTilt();
+    media.addEventListener("change", syncTilt);
+    window.addEventListener("blur", settleTilt);
+    return () => {
+      media.removeEventListener("change", syncTilt);
+      window.removeEventListener("blur", settleTilt);
+    };
+  }, [tiltX, tiltY, rotateX, rotateY]);
+
+  function followPointer(event: PointerEvent<HTMLDivElement>) {
+    if (!tiltEnabled.current || event.pointerType !== "mouse") return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const x = Math.max(-1, Math.min(1, ((event.clientX - bounds.left) / bounds.width - 0.5) * 2));
+    const y = Math.max(-1, Math.min(1, ((event.clientY - bounds.top) / bounds.height - 0.5) * 2));
+    tiltX.set(-y * 2);
+    tiltY.set(x * 2);
+  }
+
   return (
-    <div className="glass-surface-strong relative min-h-[116px] overflow-hidden rounded-[2rem] border bg-slate-950/30 lg:min-h-[min(445px,55dvh)] lg:rounded-[2.6rem]">
+    <motion.div
+      onPointerMove={followPointer}
+      onPointerLeave={() => { tiltX.set(0); tiltY.set(0); }}
+      style={{ rotateX, rotateY, transformPerspective: 1200 }}
+      className="glass-surface-strong relative min-h-[116px] overflow-hidden rounded-[2rem] border bg-slate-950/30 lg:min-h-[min(445px,55dvh)] lg:rounded-[2.6rem]"
+    >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_18%,rgba(255,255,255,0.08),transparent_24%),radial-gradient(circle_at_50%_78%,rgba(0,190,255,0.07),transparent_28%),linear-gradient(180deg,rgba(255,255,255,0.025),rgba(255,255,255,0.006)_28%,rgba(255,255,255,0.015)_100%)]" />
       <div className="absolute inset-x-10 top-0 h-24 rounded-b-[2.4rem] bg-white/7 blur-3xl" />
 
@@ -86,6 +132,6 @@ export function AvatarStage() {
           </p>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
