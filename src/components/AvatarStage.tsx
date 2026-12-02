@@ -55,16 +55,18 @@ export function AvatarStage() {
   }
 
   return (
-    <motion.div
+    <div
       onPointerMove={followPointer}
       onPointerLeave={() => { tiltX.set(0); tiltY.set(0); }}
-      style={{ rotateX, rotateY, transformPerspective: 1200 }}
       className="glass-surface-strong relative min-h-[116px] overflow-hidden rounded-[2rem] border bg-slate-950/30 lg:min-h-[min(445px,55dvh)] lg:rounded-[2.6rem]"
     >
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_18%,rgba(255,255,255,0.08),transparent_24%),radial-gradient(circle_at_50%_78%,rgba(0,190,255,0.07),transparent_28%),linear-gradient(180deg,rgba(255,255,255,0.025),rgba(255,255,255,0.006)_28%,rgba(255,255,255,0.015)_100%)]" />
       <div className="absolute inset-x-10 top-0 h-24 rounded-b-[2.4rem] bg-white/7 blur-3xl" />
 
-      <div className="relative z-10 flex h-full min-h-[116px] items-center justify-between gap-4 px-5 py-4 text-white lg:min-h-[min(445px,55dvh)] lg:flex-col lg:items-stretch lg:gap-0 lg:p-7">
+      <motion.div
+        style={{ rotateX, rotateY, transformPerspective: 1200 }}
+        className="relative z-10 flex h-full min-h-[116px] items-center justify-between gap-4 px-5 py-4 text-white lg:min-h-[min(445px,55dvh)] lg:flex-col lg:items-stretch lg:gap-0 lg:p-7"
+      >
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-[9px] uppercase tracking-[0.3em] text-white/65 lg:text-[11px]">
@@ -131,7 +133,7 @@ export function AvatarStage() {
             {footerLabel}
           </p>
         </div>
-      </div>
-    </motion.div>
+      </motion.div>
+    </div>
   );
 }
