@@ -14,42 +14,52 @@
   position: absolute;
   inset: 0;
   z-index: 50;
+  display: grid;
+  place-items: center;
   pointer-events: none;
   background: #000;
+  color: #fff;
   opacity: 0;
 }
 
+.logo {
+  width: 72px;
+  height: 72px;
+}
+
 .screen[data-phone-waking="true"] .shade {
-  animation: screen-wake 500ms ease-out both;
+  animation: screen-wake 1000ms ease-out both;
 }
 
 .screen[data-phone-waking="true"] .content :global([data-phone-icon]) {
-  animation: icon-wake 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: icon-wake 1000ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.screen[data-phone-waking="true"] .content :global([data-phone-widget]) {
-  animation: widget-wake 500ms ease-out both;
+.screen[data-phone-waking="true"] .content :global([data-phone-widget]),
+:global([data-phone-shell]):has(.screen[data-phone-waking="true"]) :global([data-phone-home-indicator]) {
+  animation: widget-wake 1000ms ease-out both;
 }
 
 @keyframes screen-wake {
-  0%, 12% { opacity: 1; }
+  0%, 50% { opacity: 1; }
   100% { opacity: 0; }
 }
 
 @keyframes icon-wake {
-  0%, 18% { opacity: 0; transform: translateY(4px); }
+  0%, 50% { opacity: 0; transform: translateY(4px); }
   100% { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes widget-wake {
-  0%, 12% { opacity: 0; }
+  0%, 50% { opacity: 0; }
   100% { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .screen[data-phone-waking="true"] .shade,
   .screen[data-phone-waking="true"] .content :global([data-phone-icon]),
-  .screen[data-phone-waking="true"] .content :global([data-phone-widget]) {
+  .screen[data-phone-waking="true"] .content :global([data-phone-widget]),
+  :global([data-phone-shell]):has(.screen[data-phone-waking="true"]) :global([data-phone-home-indicator]) {
     animation: none;
   }
 }

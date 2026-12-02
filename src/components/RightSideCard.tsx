@@ -64,6 +64,7 @@ export function RightSideCard({ children }: RightSideCardProps) {
       {isCardOpen ? (
         <motion.aside
           key="bowen-iphone"
+          data-phone-shell
           initial={{ opacity: 0, x: -56, scale: 0.94, rotateY: 8 }}
           animate={{ opacity: 1, x: 0, scale: 1, rotateY: 0 }}
           exit={{ opacity: 0, x: -56, scale: 0.96, rotateY: 6 }}
@@ -109,7 +110,7 @@ export function RightSideCard({ children }: RightSideCardProps) {
                 className="pointer-events-auto relative h-5 w-40 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/80"
                 aria-label="Go to iPhone home screen"
               >
-                <span className="absolute inset-x-3 top-1/2 h-[5px] -translate-y-1/2 rounded-full bg-white/78 shadow-[0_1px_0_rgba(255,255,255,0.32),0_6px_14px_rgba(0,0,0,0.28)] transition hover:bg-white" />
+                <span data-phone-home-indicator className="absolute inset-x-3 top-1/2 h-[5px] -translate-y-1/2 rounded-full bg-white/78 shadow-[0_1px_0_rgba(255,255,255,0.32),0_6px_14px_rgba(0,0,0,0.28)] transition hover:bg-white" />
               </button>
             </div>
           </div>
