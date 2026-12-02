@@ -111,7 +111,7 @@ const entityIconMap: Partial<Record<string, string>> = {
   gymbro: "/icons/gymbro.png",
   stripe: "/icons/stripe.svg",
   heygen: "/icons/heygen.jpeg",
-  stealth: "/icons/stealth.svg",
+  stealth: "/icons/stealth.jpeg",
   momenta: "/icons/momenta.jpeg",
   "jma-consulting": "/icons/jma.jpeg",
   photos: "/icons/photos.png",
