@@ -47,7 +47,7 @@ export async function POST(request: Request) {
   // Andromeda needs a phonetic hint for this name; other voices use its normal spelling.
   // Normalize only the spoken text so chat messages keep the correct name.
   const speechText = voiceId === "aura-2-andromeda-en"
-    ? text.replace(/\bBowen\b/gi, "Boh-wen")
+    ? text.replace(/\bBowen\b/gi, "Boh Wen")
     : text;
 
   try {

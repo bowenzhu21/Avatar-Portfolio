@@ -102,7 +102,7 @@ test("only Andromeda gets the name pronunciation hint, preserving handles and ot
   for (const voiceId of voices) {
     assert.equal((await h.post(request({ text, voiceId }))).status, 200);
     const expected = voiceId === "aura-2-andromeda-en"
-      ? "Boh-wen's portfolio is at bowenzhu.ca. Ask Boh-wen about his work from home."
+      ? "Boh Wen's portfolio is at bowenzhu.ca. Ask Boh Wen about his work from home."
       : text;
     assert.equal(JSON.parse(h.calls.at(-1).options.body).text, expected);
   }
