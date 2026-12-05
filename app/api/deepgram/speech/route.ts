@@ -44,10 +44,10 @@ export async function POST(request: Request) {
   const apiKey = process.env.DEEPGRAM_API_KEY?.trim();
   if (!apiKey) return speechError("Speech is temporarily unavailable.", 503);
 
-  // Andromeda needs a phonetic hint for this name; other voices use its normal spelling.
+  // Andromeda needs the full phonetic name; other voices use its normal spelling.
   // Normalize only the spoken text so chat messages keep the correct name.
   const speechText = voiceId === "aura-2-andromeda-en"
-    ? text.replace(/\bBowen\b/gi, "Boh Wen")
+    ? text.replace(/\bBowen(?:\s+Zhu)?\b/gi, "Boh Wen Zhu")
     : text;
 
   try {
