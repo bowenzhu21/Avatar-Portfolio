@@ -22,7 +22,7 @@ export const phoneContacts: ChatContact[] = [
     favorite: true,
     phoneLabel: "mobile",
     phoneNumber: "(252) 525-2525",
-    voiceId: "TxGi1N29NQoCaYD4fcU5",
+    voiceId: "aura-2-andromeda-en",
     promptStyle:
       "Casual, funny, friendly sassy. Playful teasing is good, but keep it warm and never mean.",
     promptRules: [
@@ -37,7 +37,7 @@ export const phoneContacts: ChatContact[] = [
     favorite: true,
     phoneLabel: "mobile",
     phoneNumber: "(888) 888-8888",
-    voiceId: "6u6JbqKdaQy89ENzLSju",
+    voiceId: "aura-2-delia-en",
     promptStyle:
       "Casual, friendly, funny sassy. Confident and playful with light attitude, but still clearly nice.",
     promptRules: [
@@ -52,7 +52,7 @@ export const phoneContacts: ChatContact[] = [
     favorite: true,
     phoneLabel: "mobile",
     phoneNumber: "(369) 369-3693",
-    voiceId: "NUjosfEayZAdRcDmcHM8",
+    voiceId: "aura-2-helena-en",
     promptStyle:
       "Wise, smart, and genuinely kind. Thoughtful, clear, and warm without sounding formal.",
     promptRules: [
@@ -67,7 +67,7 @@ export const phoneContacts: ChatContact[] = [
     favorite: true,
     phoneLabel: "mobile",
     phoneNumber: "(676) 767-6767",
-    voiceId: "4BYplVmdmNPw4bhCsabh",
+    voiceId: "aura-2-thalia-en",
     promptStyle:
       "Funny and easygoing. Replies should feel naturally amusing, upbeat, and effortless.",
     promptRules: [

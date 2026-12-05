@@ -1,13 +1,25 @@
 import { NextResponse } from "next/server";
+import { checkSpeechRateLimit } from "@/lib/speech-rate-limit.server";
 
-export async function POST() {
+const TOKEN_TTL_SECONDS = 60;
+const UNAVAILABLE_MESSAGE = "Voice input is unavailable. Please try again or type your question.";
+const NO_STORE_HEADERS = { "Cache-Control": "no-store" };
+
+function unavailable(status: number) {
+  return NextResponse.json(
+    { error: UNAVAILABLE_MESSAGE },
+    { status, headers: NO_STORE_HEADERS },
+  );
+}
+
+export async function POST(request: Request) {
+  const limited = checkSpeechRateLimit(request, "token");
+  if (limited) return limited;
+
   const apiKey = process.env.DEEPGRAM_API_KEY?.trim();
 
   if (!apiKey) {
-    return NextResponse.json(
-      { error: "Missing DEEPGRAM_API_KEY for realtime transcription." },
-      { status: 500 },
-    );
+    return unavailable(503);
   }
 
   try {
@@ -18,54 +30,39 @@ export async function POST() {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        ttl_seconds: 60,
+        ttl_seconds: TOKEN_TTL_SECONDS,
       }),
       cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
     });
+
+    if (!response.ok) {
+      // Never fall back to sending the server API key to the browser.
+      return unavailable(response.status === 429 ? 429 : 503);
+    }
 
     const payload = (await response.json().catch(() => null)) as
       | {
-          access_token?: string;
-          expires_in?: number;
-          err_msg?: string;
+          access_token?: unknown;
+          expires_in?: unknown;
         }
       | null;
+    const token = typeof payload?.access_token === "string" ? payload.access_token.trim() : "";
+    const expiresIn = payload?.expires_in;
 
-    if (!response.ok || !payload?.access_token) {
-      const insufficientPermissions =
-        payload?.err_msg?.toLowerCase().includes("sufficient permissions") ?? false;
-
-      if (insufficientPermissions) {
-        return NextResponse.json({
-          token: apiKey,
-          expiresIn: null,
-          authMode: "api_key_fallback",
-        });
-      }
-
-      return NextResponse.json(
-        {
-          error:
-            payload?.err_msg ??
-            "Unable to create a Deepgram realtime token.",
-        },
-        { status: response.status || 500 },
-      );
+    if (
+      !token || token === apiKey ||
+      typeof expiresIn !== "number" || !Number.isFinite(expiresIn) ||
+      expiresIn <= 0 || expiresIn > TOKEN_TTL_SECONDS
+    ) {
+      return unavailable(502);
     }
 
-    return NextResponse.json({
-      token: payload.access_token,
-      expiresIn: payload.expires_in ?? null,
-    });
-  } catch (error) {
     return NextResponse.json(
-      {
-        error:
-          error instanceof Error
-            ? error.message
-            : "Unexpected Deepgram token error.",
-      },
-      { status: 500 },
+      { token, expiresIn },
+      { headers: NO_STORE_HEADERS },
     );
+  } catch {
+    return unavailable(502);
   }
 }

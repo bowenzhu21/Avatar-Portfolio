@@ -7,7 +7,7 @@ export type AvatarSpeechStatus =
   | "playing"
   | "error";
 
-export type AvatarSpeechProvider = "elevenlabs" | "browser" | null;
+export type AvatarSpeechProvider = "deepgram" | "browser" | null;
 
 export interface AvatarSpeechState {
   status: AvatarSpeechStatus;
@@ -32,7 +32,7 @@ const INITIAL_STATE: AvatarSpeechState = {
 };
 
 async function fetchSpeechAudio(text: string, signal: AbortSignal): Promise<ArrayBuffer> {
-  const response = await fetch("/api/elevenlabs/speech", {
+  const response = await fetch("/api/deepgram/speech", {
     method: "POST",
     signal,
     headers: {
@@ -45,7 +45,7 @@ async function fetchSpeechAudio(text: string, signal: AbortSignal): Promise<Arra
     const payload = (await response.json().catch(() => null)) as
       | { error?: string }
       | null;
-    throw new Error(payload?.error ?? "Failed to generate ElevenLabs speech.");
+    throw new Error(payload?.error ?? "Failed to generate Deepgram speech.");
   }
 
   return response.arrayBuffer();
@@ -196,7 +196,7 @@ export class AvatarSpeechClient {
         status: "playing",
         isSpeaking: true,
         isAudioUnlocked: true,
-        provider: "elevenlabs",
+        provider: "deepgram",
         error: null,
       });
     } catch (error) {
@@ -207,7 +207,7 @@ export class AvatarSpeechClient {
       try {
         await this.speakWithBrowserFallback(trimmed, token);
         if (process.env.NODE_ENV === "development") {
-          console.warn("[AvatarSpeech] ElevenLabs fallback to browser TTS", error);
+          console.warn("[AvatarSpeech] Deepgram fallback to browser TTS", error);
         }
         return;
       } catch (fallbackError) {
@@ -288,7 +288,7 @@ export class AvatarSpeechClient {
   private async speakWithBrowserFallback(text: string, token: number) {
     if (!("speechSynthesis" in window)) {
       throw new Error(
-        "ElevenLabs speech failed, and browser speech synthesis is unavailable.",
+        "Deepgram speech failed, and browser speech synthesis is unavailable.",
       );
     }
 

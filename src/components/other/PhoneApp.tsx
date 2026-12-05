@@ -495,7 +495,7 @@ function PhoneCallScreen({
 }
 
 async function fetchContactSpeechAudio(text: string, voiceId?: string) {
-  const response = await fetch("/api/elevenlabs/speech", {
+  const response = await fetch("/api/deepgram/speech", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -545,7 +545,7 @@ async function speakContactReply(text: string, voiceId?: string) {
   } catch (error) {
     await speakContactReplyWithBrowserFallback(trimmed);
     if (process.env.NODE_ENV === "development") {
-      console.warn("[PhoneCall] ElevenLabs fallback to browser TTS", error);
+      console.warn("[PhoneCall] Deepgram fallback to browser TTS", error);
     }
   }
 }

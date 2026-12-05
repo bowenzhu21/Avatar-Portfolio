@@ -1,8 +1,6 @@
 import "server-only";
 
-type RequiredServerEnvKey =
-  | "ELEVENLABS_API_KEY"
-  | "NEXT_PUBLIC_APP_URL";
+type RequiredServerEnvKey = "NEXT_PUBLIC_APP_URL";
 
 type OptionalServerEnvKey =
   | "GEMINI_API_KEY"
@@ -10,7 +8,6 @@ type OptionalServerEnvKey =
   | "OPENAI_API_KEY";
 
 type ServerEnv = {
-  ELEVENLABS_API_KEY: string;
   NEXT_PUBLIC_APP_URL: string;
   GEMINI_API_KEY: string | null;
   GROQ_API_KEY: string | null;
@@ -18,7 +15,6 @@ type ServerEnv = {
 };
 
 const REQUIRED_SERVER_ENV: RequiredServerEnvKey[] = [
-  "ELEVENLABS_API_KEY",
   "NEXT_PUBLIC_APP_URL",
 ];
 
@@ -52,7 +48,7 @@ export function getServerEnv(): ServerEnv {
       env[key] = readRequiredEnv(key);
       return env;
     },
-    {} as Pick<ServerEnv, "ELEVENLABS_API_KEY" | "NEXT_PUBLIC_APP_URL">,
+    {} as Pick<ServerEnv, "NEXT_PUBLIC_APP_URL">,
   );
 
   cachedEnv = {
