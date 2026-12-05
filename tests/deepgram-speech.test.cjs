@@ -96,6 +96,18 @@ test("omitting a voice selects Bowen's Apollo voice", async () => {
   assert.equal(h.calls[0].url.searchParams.get("model"), "aura-2-apollo-en");
 });
 
+test("only Andromeda gets the name pronunciation hint, preserving handles and other words", async () => {
+  const h = harness();
+  const text = "Bowen's portfolio is at bowenzhu.ca. Ask BOWEN about his work from home.";
+  for (const voiceId of voices) {
+    assert.equal((await h.post(request({ text, voiceId }))).status, 200);
+    const expected = voiceId === "aura-2-andromeda-en"
+      ? "Boh-wen's portfolio is at bowenzhu.ca. Ask Boh-wen about his work from home."
+      : text;
+    assert.equal(JSON.parse(h.calls.at(-1).options.body).text, expected);
+  }
+});
+
 test("invalid payloads and unapproved voices are rejected before billable requests", async () => {
   const h = harness();
   for (const body of [null, [], {}, { text: 1 }, { text: {} }, { text: " " },

@@ -44,6 +44,12 @@ export async function POST(request: Request) {
   const apiKey = process.env.DEEPGRAM_API_KEY?.trim();
   if (!apiKey) return speechError("Speech is temporarily unavailable.", 503);
 
+  // Andromeda needs a phonetic hint for this name; other voices use its normal spelling.
+  // Normalize only the spoken text so chat messages keep the correct name.
+  const speechText = voiceId === "aura-2-andromeda-en"
+    ? text.replace(/\bBowen\b/gi, "Boh-wen")
+    : text;
+
   try {
     const url = new URL("https://api.deepgram.com/v1/speak");
     url.searchParams.set("model", voiceId);
@@ -56,7 +62,7 @@ export async function POST(request: Request) {
         Accept: "audio/mpeg",
         Authorization: `Token ${apiKey}`,
       },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify({ text: speechText }),
       cache: "no-store",
       signal: AbortSignal.timeout(15_000),
     });

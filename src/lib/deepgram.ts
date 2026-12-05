@@ -273,6 +273,9 @@ export class DeepgramRealtimeClient {
       url.searchParams.set("punctuate", "true");
       url.searchParams.set("smart_format", "true");
       url.searchParams.set("endpointing", "300");
+      // Help Nova-3 recognize the portfolio owner's name in both voice interfaces.
+      url.searchParams.append("keyterm", "Bowen");
+      url.searchParams.append("keyterm", "Bowen Zhu");
 
       this.setState({
         session: {

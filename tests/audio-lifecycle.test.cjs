@@ -31,7 +31,7 @@ function microphoneHarness() {
   class Socket {
     static CONNECTING = 0; static OPEN = 1; static CLOSED = 3;
     readyState = 0;
-    constructor() { sockets.push(this); }
+    constructor(url, protocols) { this.url = url; this.protocols = protocols; sockets.push(this); }
     open() { this.readyState = 1; this.onopen?.(); }
     send(data) {
       const message = typeof data === "string" ? JSON.parse(data) : null;
@@ -81,6 +81,11 @@ test("repeated microphone starts share one permission request and one connection
   const track = h.grant();
   await tick();
   assert.equal(h.sockets.length, 1);
+  const connectionUrl = new URL(h.sockets[0].url);
+  assert.equal(connectionUrl.searchParams.get("model"), "nova-3");
+  assert.deepEqual(connectionUrl.searchParams.getAll("keyterm"), ["Bowen", "Bowen Zhu"]);
+  assert.equal(connectionUrl.searchParams.has("keywords"), false);
+  assert.deepEqual(Array.from(h.sockets[0].protocols), ["bearer", "test-token"]);
   h.sockets[0].open();
   await Promise.all([first, second]);
   assert.equal(client.getState().isListening, true);
